@@ -1,6 +1,7 @@
 import os
 import pandas as pd
 from ..structures import Dataset
+from ..utils import round_half_away
 
 def export_to_csv_files(destination_path, dataset: Dataset, subFolderName='Statistics'):
     """
@@ -39,7 +40,10 @@ def export_to_csv_files(destination_path, dataset: Dataset, subFolderName='Stati
     }
 
     for series_list, path in data_path_relation.values():
-        pd.DataFrame(series_list).round().to_csv(path, encoding='utf-8')
+        # not DataFrame.round() or np.round(): they round a half to the even number (86.5 → 86),
+        # while the web report rounds it away from zero (87); these files feed the QGIS layers, so
+        # the same rule keeps both showing the same whole numbers
+        round_half_away(pd.DataFrame(series_list)).to_csv(path, encoding='utf-8')
     pd.DataFrame(similar_seasons, index=list(dataset.places.keys())).to_csv(f'{stats_subfolder_path}/similar_seasons{filename_suffix}.csv')
 
     # return path to selected years summary table

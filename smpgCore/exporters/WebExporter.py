@@ -15,6 +15,7 @@ from qgis.core import (
 )
 
 from ..structures import Dataset
+from ..utils import apply_to_floats, round_half_away
 from ..pyqgis_utils import simplify_lines, find_broken_places
 
 # The web map's coordinates are rounded to a grid of 1/MAP_QUANTIZATION of the map's extent (about
@@ -43,9 +44,9 @@ def serialize_dict(input_dict: dict):
     serialized_dict = {}
     for key, value in input_dict.items():
         if isinstance(value, np.ndarray):
-            serialized_dict[key] = value.round(1).tolist()
+            serialized_dict[key] = report_tenths(value).tolist()
         elif isinstance(value, (pd.DataFrame, pd.Series)):
-            serialized_dict[key] = f'{value.round(1).to_csv()}'
+            serialized_dict[key] = f'{report_tenths(value).to_csv()}'
         elif isinstance(value, dict):
             serialized_dict[key] = serialize_dict(value)
         else:
@@ -96,6 +97,26 @@ def compress(data: bytes) -> str:
         filters=[{"id": lzma.FILTER_LZMA1, "preset": 6, "dict_size": dict_size}])
     return encode_base32768(compressed_data)
 
+def report_tenths(values):
+    """
+    The values rounded to 0.1 as the report stores them, so that each shows the same whole number
+    as in the CSV files and QGIS layers: a half away from zero (round_half_away()), except a value
+    from x.45 to x.5 (e.g. 87.48), kept one tenth toward zero (87.4), as its tenth (87.5) would
+    show the next whole number (88, where the CSV files show 87). The error stays below 0.1.
+
+    Args:
+        values (ndarray | Series | DataFrame): The values; only the float ones are rounded (see
+            apply_to_floats()).
+
+    Returns:
+        The rounded values, of the same kind.
+    """
+    def tenths_array(array: np.ndarray) -> np.ndarray:
+        tenths = round_half_away(array, 1)
+        shows_other_whole = round_half_away(tenths) != round_half_away(array)
+        return np.where(shows_other_whole, (np.rint(tenths * 10) - np.sign(tenths)) / 10, tenths)
+    return apply_to_floats(values, tenths_array)
+
 def table_to_tenths(table: pd.DataFrame) -> Optional[np.ndarray]:
     """
     The table's values, rounded to 0.1 as the report shows them, as int32 tenths with
@@ -117,7 +138,7 @@ def table_to_tenths(table: pd.DataFrame) -> Optional[np.ndarray]:
     if any(pd.api.types.is_bool_dtype(dtype) for dtype in table.dtypes):
         return None
     try:
-        values = table.round(1).to_numpy(dtype=float)
+        values = report_tenths(table).to_numpy(dtype=float)
     except (TypeError, ValueError):
         return None
     return rounded_to_tenths(values)
@@ -136,8 +157,8 @@ def tables_to_tenths(tables: List[pd.DataFrame]) -> Optional[np.ndarray]:
     if all(pd.api.types.is_float_dtype(dtype)
            or (pd.api.types.is_integer_dtype(dtype) and not pd.api.types.is_bool_dtype(dtype))
            for table in tables for dtype in table.dtypes):
-        # np.round is what DataFrame.round() applies to each column
-        return rounded_to_tenths(np.round(np.stack([table.to_numpy(dtype=float) for table in tables]), 1))
+        # report_tenths() rounds the stack as it rounds each table
+        return rounded_to_tenths(report_tenths(np.stack([table.to_numpy(dtype=float) for table in tables])))
     place_values = [table_to_tenths(table) for table in tables]
     if any(values is None for values in place_values):
         return None
@@ -254,7 +275,7 @@ def data_py_to_js(data_bundle: dict, destination_path: str, filename: str):
             if array is not None:
                 write_zarr_array(store, name, *array)
             elif isinstance(data, (pd.DataFrame, pd.Series)):
-                texts[name] = data.round(1).to_csv()
+                texts[name] = report_tenths(data).to_csv()
             elif isinstance(data, dict):
                 texts[name] = json.dumps(serialize_dict(data))
         write_zip_entry(store, 'texts.json', json.dumps(texts).encode())

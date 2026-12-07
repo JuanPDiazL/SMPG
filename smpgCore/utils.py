@@ -462,8 +462,58 @@ def stack_rows(rows: dict) -> pd.DataFrame:
     for name, row in rows.items():
         if not row.index.equals(first_row.index):
             raise ValueError(f"Row '{name}' doesn't have the same index as row '{first_name}'.")
-    return pd.DataFrame(np.vstack([row.to_numpy() for row in rows.values()]), 
+    return pd.DataFrame(np.vstack([row.to_numpy() for row in rows.values()]),
                         index=list(rows), columns=first_row.index)
+
+def apply_to_floats(values, f):
+    """
+    Apply the function `f` to the float values of `values`, as DataFrame.round()
+    rounds them: integer, boolean and text values are left as they are.
+
+    Parameters:
+        values (np.ndarray | pd.Series | pd.DataFrame): The values. A DataFrame's
+            float columns are operated on together.
+        f (function): A function that takes a float array and returns an array
+            of the same shape.
+
+    Returns:
+        The values of the same kind, with `f` applied to the float values.
+    """
+    if isinstance(values, pd.DataFrame):
+        positions = [i for i, dtype in enumerate(values.dtypes) if pd.api.types.is_float_dtype(dtype)]
+        if not positions:
+            return values
+        result = values.copy()
+        result.iloc[:, positions] = f(values.iloc[:, positions].to_numpy(dtype=float))
+        return result
+    if isinstance(values, pd.Series):
+        if not pd.api.types.is_float_dtype(values.dtype):
+            return values
+        return pd.Series(f(values.to_numpy()), index=values.index, name=values.name)
+    if isinstance(values, np.ndarray) and values.dtype.kind == 'f':
+        return f(values)
+    return values
+
+def round_half_away(values, decimals: int = 0):
+    """
+    Round to `decimals` decimals with a half away from zero (2.5 → 3, -2.5 → -3),
+    as the web report shows numbers; NumPy and pandas round a half to the even
+    number (2.5 → 2). A float error below a millionth of the last decimal is
+    dropped first, so a sum that comes out as 122.49999999999999 rounds as 122.5.
+
+    Parameters:
+        values (np.ndarray | pd.Series | pd.DataFrame): The values; only the
+            float ones are rounded (see apply_to_floats()).
+        decimals (int, optional): The number of decimals. Defaults to 0.
+
+    Returns:
+        The rounded values, of the same kind.
+    """
+    scale = 10.0 ** decimals
+    def round_array(array: np.ndarray) -> np.ndarray:
+        scaled = np.round(array * scale, 6)
+        return np.copysign(np.floor(np.abs(scaled) + 0.5), scaled) / scale
+    return apply_to_floats(values, round_array)
 
 
 def slice_by_element(_list: list, start, end=None) -> list:
