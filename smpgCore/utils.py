@@ -497,8 +497,10 @@ def apply_to_floats(values, f):
 def round_half_away(values, decimals: int = 0):
     """
     Round to `decimals` decimals with a half away from zero (2.5 → 3, -2.5 → -3),
-    as the web report shows numbers; NumPy and pandas round a half to the even
-    number (2.5 → 2). A float error below a millionth of the last decimal is
+    as the web report shows numbers. NumPy and pandas round a half to the even
+    number (banker's rounding, 2.5 → 2), which keeps sums of rounded numbers
+    from drifting up; use this only for final numbers that are shown, never on
+    values that are still added up or computed with. A float error below a millionth of the last decimal is
     dropped first, so a sum that comes out as 122.49999999999999 rounds as 122.5.
 
     Parameters:

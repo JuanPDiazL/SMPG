@@ -40,9 +40,11 @@ def export_to_csv_files(destination_path, dataset: Dataset, subFolderName='Stati
     }
 
     for series_list, path in data_path_relation.values():
-        # not DataFrame.round() or np.round(): they round a half to the even number (86.5 → 86),
-        # while the web report rounds it away from zero (87); these files feed the QGIS layers, so
-        # the same rule keeps both showing the same whole numbers
+        # not DataFrame.round() or np.round(): they round a half to the even number (banker's
+        # rounding, 86.5 → 86), which only helps when rounded numbers are added up (its halves
+        # don't all go up, so sums don't drift). These are final numbers, only shown, so they round
+        # a half away from zero (87), as people expect and as the web report does; these files feed
+        # the QGIS layers, so the same rule keeps both showing the same whole numbers
         round_half_away(pd.DataFrame(series_list)).to_csv(path, encoding='utf-8')
     pd.DataFrame(similar_seasons, index=list(dataset.places.keys())).to_csv(f'{stats_subfolder_path}/similar_seasons{filename_suffix}.csv')
 
