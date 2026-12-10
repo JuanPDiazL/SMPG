@@ -48,7 +48,8 @@ function getLegend(title, color, data, chartTypes = {}, points = {}) {
         && datasetProperties.selected_years.includes(title)) {
         return "";
     }
-    return `<span style='padding:2px; font-size:10.5px;'><span class="mi mi-button" style="color:${color};">${chartType}</span> ${title}</span>`;
+    // title is the series' id (its symbol above); the legend shows its name
+    return `<span style='padding:2px; font-size:10.5px;'><span class="mi mi-button" style="color:${color};">${chartType}</span> ${getDisplayName(title)}</span>`;
 }
 
 const globalBBChartDefaultOptions = {
@@ -186,69 +187,49 @@ const chartColors = {
     'E. w. Forecast (33, 67) Pctl.': '#8E24AA',
 }
 
-// Table cells' colors (see Table.update()), by row label: one color for the row's values, or
-// colors by column header; a column header ("Sel. Yrs.") takes its own entry. They're the
-// matching chart series' colors, so a value has its line's color
+// Table cells' colors (see Table.update()), by row id (the statistic the row shows): one color
+// for the row's values, or colors by column header; a column header ("Sel. Yrs.") takes its own
+// entry. They're the matching chart series' colors, so a value has its line's color
 const tableColors = {
     'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'],
     'Clim.': chartColors['LTA'],
     'LTA': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
-    '% of Average': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
-    'Current Accumulation': chartColors['Current Season Accumulation'],
-    'Accumulation with Forecast': chartColors['Forecast Accumulation'],
-    'Current SOS': chartColors['Current Season'],
+    'LTA up to Current Period': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
+    'Total up to Current Period Pct. of Avg.': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
+    'Current Accumulation to Present': chartColors['Current Season Accumulation'],
+    'Current Accumulation to Forecast': chartColors['Forecast Accumulation'],
+    'Start of Season': chartColors['Current Season'],
     // the median SOS line's red (see .avg-sos-marker in plots.css)
-    'Median SOS of Climatology': '#FF0000',
+    'Start of Season of Avg.': '#FF0000',
 }
 
-// Table values' units (see Table.update()), by row label like tableColors: shown after a number
-// ("433 mm", "51 %"); a row without an entry, or a value that isn't a number, has none
-const tableUnits = {
-    // Seasonal Accumulations, Ensemble
-    'LTA': 'mm',
-    '% of Average': '%',
-    'Current Accumulation': 'mm',
-    'Accumulation with Forecast': 'mm',
-    'St. Dev.': 'mm',
-    'Ensemble Med.': 'mm',
-    'Ensemble Med. w. Forecast': 'mm',
-    'Ensemble Med. Pct. of Avg.': '%',
-    'Ensemble Med. w Forecast Pct. of Avg.': '%',
-    'Ensemble Med. Pctl.': '%',
-    'Ensemble Med. Pctl. w. Forecast': '%',
-    'Above Normal': '%',
-    'Normal': '%',
-    'Below Normal': '%',
-    // Seasonal Accumulation Percentiles: the rainfall at each percentile, and the season's rank
-    '67 Percentile': 'mm',
-    '33 Percentile': 'mm',
-    '11 Percentile': 'mm',
-    'Current Season Pctl.': '%',
-    'Forecast Pctl.': '%',
-}
-
-// What clicking a table cell does (see Table.update()), by card type, then by row label like
+// What clicking a table cell does (see Table.update()), by card type, then by row id like
 // tableColors: one entry for the row's values, or entries by column header. Each entry names an
 // action of TABLE_ACTIONS (widgetClasses.js) and its target: a chart series, and where on it (at,
 // see the plot's markerIndexGetter: "current-period", where the table's value is read, the current
 // period or the season's end without a current season; "forecast-end", the forecast's last point)
 const tableActions = {
     'Seasonal Accumulations': {
+        // the LTA at the current period, or at the season's end without a current season
+        'LTA up to Current Period': {
+            'Sel. Yrs.': { action: 'toggle-marker', series: 'LTA (Sel. Yrs.)', at: 'current-period' },
+            'Clim.': { action: 'toggle-marker', series: 'LTA', at: 'current-period' },
+        },
         'LTA': {
             'Sel. Yrs.': { action: 'toggle-marker', series: 'LTA (Sel. Yrs.)', at: 'current-period' },
             'Clim.': { action: 'toggle-marker', series: 'LTA', at: 'current-period' },
         },
-        'Current Accumulation': { action: 'toggle-marker', series: 'Current Season Accumulation', at: 'current-period' },
-        'Accumulation with Forecast': { action: 'toggle-marker', series: 'Forecast Accumulation', at: 'forecast-end' },
+        'Current Accumulation to Present': { action: 'toggle-marker', series: 'Current Season Accumulation', at: 'current-period' },
+        'Current Accumulation to Forecast': { action: 'toggle-marker', series: 'Forecast Accumulation', at: 'forecast-end' },
     },
 }
 
 /**
- * Returns a table cell's entry in a set of definitions (tableUnits, tableColors, or a card
- * type's tableActions), or null. A header cell ("Sel. Yrs.") takes its own entry; a value takes its row
- * label's entry, or the entry under its column header when the row's entry is split by column.
- * @param {Object} definitions - The definitions, by row label (and column header).
- * @param {Array} row - The cell's row: its label, then its values; a header row's label is null.
+ * Returns a table cell's entry in a set of definitions (tableColors, or a card type's
+ * tableActions), or null. A header cell ("Sel. Yrs.") takes its own entry; a value takes its row
+ * id's entry, or the entry under its column header when the row's entry is split by column.
+ * @param {Object} definitions - The definitions, by row id (and column header).
+ * @param {Array} row - The cell's row: its id, then its values; a header row's id is null.
  * @param {number} column - The cell's position in the row (0 is the label).
  * @param {Array|undefined} headerRow - The table's header row ([null, 'Sel. Yrs.', 'Clim.']).
  * @param {Function} isEntry - Whether a value of the definitions is an entry, not a split by column.
@@ -274,10 +255,10 @@ function getTableCellColor(row, column, headerRow) {
 }
 
 /**
- * Returns a table cell's unit from tableUnits, or null (see getTableCellDefinition()).
+ * Returns a table cell's unit, its row's (see getDisplayUnit()), or null for a label or a header.
  */
-function getTableCellUnit(row, column, headerRow) {
-    return getTableCellDefinition(tableUnits, row, column, headerRow, (entry) => typeof entry === "string");
+function getTableCellUnit(row, column) {
+    return column === 0 || row[0] === null ? null : getDisplayUnit(row[0]);
 }
 
 /**

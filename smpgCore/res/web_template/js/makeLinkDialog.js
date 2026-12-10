@@ -12,10 +12,10 @@ const REPORT_LINK_CURRENT_PLACE = "current";
 // Widget properties a report view link can set, per card element, in the shape of
 // chartCard.getProperties(). Keep in step with the elements' setProperties(). A property is a
 // yes/no choice, or a choice among the values returned by `values`, shown by their `labels` if
-// it has them.
+// it has them (an object by value, or a function of the value).
 const REPORT_LINK_ELEMENT_PROPERTIES = {
     map: {
-        legend_stat: { label: "Map statistic", values: () => mapFields },
+        legend_stat: { label: "Map statistic", values: () => mapFields, labels: (statId) => getDisplayName(statId) },
         label_field: { label: "Map labels", values: () => property_ids },
         legend_mode: { label: "Map legend", values: () => Object.keys(MAP_LEGEND_MODES), labels: MAP_LEGEND_MODES },
     },
@@ -190,11 +190,11 @@ function openReportLinkDialog(editor, anchor = null) {
     const widgets = {};
     for (const [widgetId, entry] of Object.entries(layout.gridstackWidgets)) {
         if (entry.unloaded) {
-            widgets[widgetId] = `${entry.smpgOpts.smpgCardType} (${widgetId}, unloaded)`;
+            widgets[widgetId] = `${getDisplayName(entry.smpgOpts.smpgCardType)} (${widgetId}, unloaded)`;
         }
     }
     for (const [widgetId, card] of Object.entries(cards)) {
-        widgets[widgetId] = `${card.cardType} (${widgetId})`;
+        widgets[widgetId] = `${getDisplayName(card.cardType)} (${widgetId})`;
     }
     const getWidgetCardType = (widgetId) => cards[widgetId] ? cards[widgetId].cardType
         : layout.gridstackWidgets[widgetId] ? layout.gridstackWidgets[widgetId].smpgOpts.smpgCardType : null;
@@ -307,7 +307,8 @@ function openReportLinkDialog(editor, anchor = null) {
             for (const [property, field] of Object.entries(REPORT_LINK_ELEMENT_PROPERTIES[element] ?? {})) {
                 const value = row.props[`${element}.${property}`] ?? "";
                 const options = field.values
-                    ? field.values().map((option) => ({ text: field.labels?.[option] ?? String(option), value: String(option) }))
+                    ? field.values().map((option) => ({ value: String(option),
+                        text: (typeof field.labels === "function" ? field.labels(option) : field.labels?.[option]) ?? String(option) }))
                     : [{ text: field.yes, value: "true" }, { text: field.no, value: "false" }];
                 propertyItems.push({ type: "listbox", name: `row${index}_prop_${element}.${property}`,
                     label: field.label, items: [{ text: "No change", value: "" }, ...options] });
@@ -332,7 +333,7 @@ function openReportLinkDialog(editor, anchor = null) {
                     items: [{ text: "No change", value: "" }, { text: "Load", value: "load" }, { text: "Unload", value: "unload" }] },
                 { type: "listbox", name: `row${index}_type`, label: "Card type",
                     items: withValue([{ text: "No change", value: "" },
-                        ...cardTypes.map((cardType) => ({ text: cardType, value: cardType }))],
+                        ...cardTypes.map((cardType) => ({ text: getDisplayName(cardType), value: cardType }))],
                         row.type, "unavailable") },
                 ...propertyItems,
             ],

@@ -15,7 +15,7 @@ from qgis.core import (
 )
 
 from ..structures import Dataset
-from ..utils import apply_to_floats, round_half_away
+from ..utils import apply_to_floats, round_half_away, DISPLAY_NAMES
 from ..pyqgis_utils import simplify_lines, find_broken_places
 
 # The web map's coordinates are rounded to a grid of 1/MAP_QUANTIZATION of the map's extent (about
@@ -344,6 +344,8 @@ def export_to_web_files(destination_path, map_layer: QgsVectorLayer, reference_l
     properties = {
         'dataset_properties_json': structured_dataset.properties.__dict__,
         'parameters_json': structured_dataset.parameters.__dict__,
+        # the names shown for the report's ids (see getDisplayName())
+        'display_names_json': DISPLAY_NAMES,
     }
 
     general_stats = {

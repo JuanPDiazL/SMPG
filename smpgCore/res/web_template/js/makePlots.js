@@ -59,7 +59,7 @@ function makeAccumulationsPlot(containerElement) {
         }
         return [{
             value: currentX,
-            text: `Current ${period_unit.toLowerCase()} (${getCurrentPeriodId()})`,
+            text: `${getDisplayName('Current Period')} (${getCurrentPeriodId()})`,
             position: "end",
             class: "current-period-marker",
         }];
@@ -93,19 +93,19 @@ function makeAccumulationsTable(containerElement) {
                 ],
             };
         }
+        // each row is the statistic it shows, named by getDisplayName() (see Table.update())
         let data = {};
-        const assesmentTitle = `Assessment at Current ${period_unit}`;
-        data[assesmentTitle] = [
+        data['Assessment at Current Period'] = [
             [null, 'Sel. Yrs.', 'Clim.'],
-            [`LTA`, selected_seasons_general_stats[index]['LTA up to Current Period'], seasonal_general_stats[index]['LTA up to Current Period']],
-            [`% of Average`, selected_seasons_general_stats[index]['Total up to Current Period Pct. of Avg.'], seasonal_general_stats[index]['Total up to Current Period Pct. of Avg.']],
+            ['LTA up to Current Period', selected_seasons_general_stats[index]['LTA up to Current Period'], seasonal_general_stats[index]['LTA up to Current Period']],
+            ['Total up to Current Period Pct. of Avg.', selected_seasons_general_stats[index]['Total up to Current Period Pct. of Avg.'], seasonal_general_stats[index]['Total up to Current Period Pct. of Avg.']],
         ]
         data["[hide header]"] = [
-            [`Current Accumulation`, place_general_stats[index]['Current Accumulation to Present']],
+            ['Current Accumulation to Present', place_general_stats[index]['Current Accumulation to Present']],
         ];
         if(hasForecast) {
             data["[hide header]"].push(
-            [`Accumulation with Forecast`, place_general_stats[index]['Current Accumulation to Forecast']]);
+            ['Current Accumulation to Forecast', place_general_stats[index]['Current Accumulation to Forecast']]);
         }
 
         return data;
@@ -162,7 +162,7 @@ function makeCurrentYearPlot(containerElement) {
         if (place_general_stats[index]['Start of Season of Avg. Raw'] !== null) {
             gridLines.push({
             value: place_general_stats[index]['Start of Season of Avg. Raw'],
-            text: 'Median SOS of Climatology',
+            text: getDisplayName('Median SOS of Climatology'),
             position: "middle",
             class: "sos-marker avg-sos-marker"
             });
@@ -172,7 +172,7 @@ function makeCurrentYearPlot(containerElement) {
         ) {
             gridLines.push({
             value: place_general_stats[index]['Start of Season Raw'],
-            text: sosCurrentClass.startsWith('Possible Start') ? 'Possible SOS' : 'SOS of Current Season',
+            text: getDisplayName(sosCurrentClass.startsWith('Possible Start') ? 'Possible SOS' : 'SOS of Current Season'),
             position: "start",
             class: "sos-marker current-sos-marker"
             });
@@ -184,7 +184,7 @@ function makeCurrentYearPlot(containerElement) {
         ) {
             gridLines.push({
             value: place_general_stats[index]['Forecast Start of Season Raw'],
-            text: sosForecastClass.startsWith('Possible Start') ? 'Possible SOS of Forecast' : 'SOS of Forecast',
+            text: getDisplayName(sosForecastClass.startsWith('Possible Start') ? 'Possible SOS of Forecast' : 'SOS of Forecast'),
             position: "start",
             class: "sos-marker forecast-sos-marker"
             });
@@ -204,7 +204,7 @@ function makeCurrentYearPlot(containerElement) {
                 start: datasetProperties.season_start_index - 0.5,
                 end: datasetProperties.season_end_index - 0.5,
                 class: "monitoring-window-region",
-                label: { text: "Monitoring Season" },
+                label: { text: getDisplayName("Monitoring Season") },
             }],
         }
     const plot = new BBPlot(containerElement, makeCurrentYearPlotData, xNames, 
@@ -220,20 +220,20 @@ function makeCurrentYearTable(containerElement) {
         if (hasSos && ignoreCurrentSeason) {
             // only the historical start of season is defined without a current season
             data["Start of Season (SOS)"] = [
-                ['Median SOS of Climatology', place_general_stats[index]['Start of Season of Avg.']],
+                ['Start of Season of Avg.', place_general_stats[index]['Start of Season of Avg.']],
             ];
         } else if (hasSos) {
             data["Start of Season (SOS)"] = [
-                ['Current SOS', place_general_stats[index]['Start of Season']],
-                ['Median SOS of Climatology', place_general_stats[index]['Start of Season of Avg.']],
-                ['SOS anomaly', place_general_stats[index]['Start of Season Anomaly']],
+                ['Start of Season', place_general_stats[index]['Start of Season']],
+                ['Start of Season of Avg.', place_general_stats[index]['Start of Season of Avg.']],
+                ['Start of Season Anomaly', place_general_stats[index]['Start of Season Anomaly']],
             ];
             // the start with the forecast only when the forecast changes it
             const stats = place_general_stats[index];
             if (hasForecast && (stats['Forecast Start of Season'] !== stats['Start of Season']
                 || stats['Forecast Start of Season Anomaly'] !== stats['Start of Season Anomaly'])) {
-                data["Start of Season (SOS)"].push(['SOS with forecast', stats['Forecast Start of Season']]);
-                data["Start of Season (SOS)"].push(['SOS anomaly with forecast', stats['Forecast Start of Season Anomaly']]);
+                data["Start of Season (SOS)"].push(['Forecast Start of Season', stats['Forecast Start of Season']]);
+                data["Start of Season (SOS)"].push(['Forecast Start of Season Anomaly', stats['Forecast Start of Season Anomaly']]);
             }
         }
         return data;
@@ -319,9 +319,9 @@ function makeEnsembleTable(containerElement) {
             ],
             "Probability at EOS": [
                 [null, 'Sel. Yrs.', 'Clim.'],
-                ['Above Normal', selected_seasons_general_stats[index]['Probability Above Normal'], seasonal_general_stats[index]['Probability Above Normal']],
-                ['Normal', selected_seasons_general_stats[index]['Probability of Normal'], seasonal_general_stats[index]['Probability of Normal']],
-                ['Below Normal', selected_seasons_general_stats[index]['Probability Below Normal'], seasonal_general_stats[index]['Probability Below Normal']],
+                ['Probability Above Normal', selected_seasons_general_stats[index]['Probability Above Normal'], seasonal_general_stats[index]['Probability Above Normal']],
+                ['Probability of Normal', selected_seasons_general_stats[index]['Probability of Normal'], seasonal_general_stats[index]['Probability of Normal']],
+                ['Probability Below Normal', selected_seasons_general_stats[index]['Probability Below Normal'], seasonal_general_stats[index]['Probability Below Normal']],
             ]
         }
     };
@@ -415,9 +415,9 @@ function makeEnsembleWithForecastTable(containerElement) {
             ],
             "Probability at EOS": [
                 [null, 'Sel. Yrs.', 'Clim.'],
-                ['Above Normal', selected_seasons_general_stats[index]['Probability Above Normal w. Forecast'], seasonal_general_stats[index]['Probability Above Normal w. Forecast']],
-                ['Normal', selected_seasons_general_stats[index]['Probability of Normal w. Forecast'], seasonal_general_stats[index]['Probability of Normal w. Forecast']],
-                ['Below Normal', selected_seasons_general_stats[index]['Probability Below Normal w. Forecast'], seasonal_general_stats[index]['Probability Below Normal w. Forecast']],
+                ['Probability Above Normal w. Forecast', selected_seasons_general_stats[index]['Probability Above Normal w. Forecast'], seasonal_general_stats[index]['Probability Above Normal w. Forecast']],
+                ['Probability of Normal w. Forecast', selected_seasons_general_stats[index]['Probability of Normal w. Forecast'], seasonal_general_stats[index]['Probability of Normal w. Forecast']],
+                ['Probability Below Normal w. Forecast', selected_seasons_general_stats[index]['Probability Below Normal w. Forecast'], seasonal_general_stats[index]['Probability Below Normal w. Forecast']],
             ]
         }
     };
@@ -485,9 +485,9 @@ function makeAccumulationPercentilesTable(containerElement) {
     const getAccumulationsCurrentTableData = (index) => {
         return {
             "Historical Rainfall Statistics": [
-                ['67 Percentile', place_general_stats[index]['Seasonal 67 Pctl.'], null],
-                ['33 Percentile', place_general_stats[index]['Seasonal 33 Pctl.'], null],
-                ['11 Percentile', place_general_stats[index]['Seasonal 11 Pctl.'], null],
+                ['Seasonal 67 Pctl.', place_general_stats[index]['Seasonal 67 Pctl.'], null],
+                ['Seasonal 33 Pctl.', place_general_stats[index]['Seasonal 33 Pctl.'], null],
+                ['Seasonal 11 Pctl.', place_general_stats[index]['Seasonal 11 Pctl.'], null],
             ],
             ...(ignoreCurrentSeason ? {} : {
                 "Current Season Statistics": [
@@ -580,9 +580,9 @@ function makeForecastAccumulationPercentilesTable(containerElement) {
     const getForecastAccumulationsCurrentTableData = (index) => {
         return {
             "Historical Rainfall Statistics": [
-                ['67 Percentile', place_general_stats[index]['Seasonal Forecast 67 Pctl.'], null],
-                ['33 Percentile', place_general_stats[index]['Seasonal Forecast 33 Pctl.'], null],
-                ['11 Percentile', place_general_stats[index]['Seasonal Forecast 11 Pctl.'], null],
+                ['Seasonal Forecast 67 Pctl.', place_general_stats[index]['Seasonal Forecast 67 Pctl.'], null],
+                ['Seasonal Forecast 33 Pctl.', place_general_stats[index]['Seasonal Forecast 33 Pctl.'], null],
+                ['Seasonal Forecast 11 Pctl.', place_general_stats[index]['Seasonal Forecast 11 Pctl.'], null],
             ],
             "Current Season Statistics": [
                 ['Forecast Pctl.', place_general_stats[index]['Forecast Pctl.']],

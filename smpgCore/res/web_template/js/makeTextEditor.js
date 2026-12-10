@@ -603,7 +603,8 @@ function getTemplateVariableCatalogItems(group, name, value, placeId, placeIds, 
         for (const key of Object.keys(getPlaceMapStats(placeId))) {
             const keyText = templateKeyLiteral(key);
             if (key === "None" || keyText === null) { continue; }
-            items.push({ group, label: key,
+            // shown by its name; the token keeps the statistic's key
+            items.push({ group, label: getDisplayName(key),
                 expression: `${name}(place, ${keyText})`, shorthand: `${name}: ${key}`,
                 dataType: templateValueType(placeMapStats.map((stats) => stats[key])) });
         }

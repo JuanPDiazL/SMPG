@@ -2,6 +2,7 @@
 import os
 
 from qgis.PyQt import uic
+from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QMessageBox,
@@ -11,6 +12,7 @@ from qgis.PyQt.QtWidgets import (
     QComboBox,
     QLabel,
     QListWidget,
+    QListWidgetItem,
     QRadioButton,
     QCheckBox,
 )
@@ -18,6 +20,8 @@ from qgis.PyQt.QtWidgets import (
 from qgis.core import (
     QgsVectorLayer,
 )
+
+from .smpgCore.utils import display_name
 
 MAP_SETTINGS_DIALOG_CLASS,_ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'ui/map_settings_dialog.ui'))
@@ -74,23 +78,28 @@ class MapSettingsDialog(QDialog, MAP_SETTINGS_DIALOG_CLASS):
 
         self.blackList.clear()
         self.whiteList.clear()
-        for item in self.parentWidget().maps_stats_list:
-            if item in settings['selected_fields']:
+        # each statistic is shown by its name and keeps its key (see get_list_items())
+        dataset_properties = getattr(self.parentWidget(), 'dataset_properties', None)
+        period_unit = getattr(dataset_properties, 'period_unit_id', None)
+        for stat in self.parentWidget().maps_stats_list:
+            item = QListWidgetItem(display_name(stat, period_unit=period_unit))
+            item.setData(Qt.UserRole, stat)
+            if stat in settings['selected_fields']:
                 self.whiteList.addItem(item)
             else:
                 self.blackList.addItem(item)
 
     def get_list_items(self, list_widget: QListWidget):
-        """Retrieves a list of items from a given QListWidget.
+        """Retrieves the statistics' keys of the items of a given QListWidget.
 
         Args:
             list_widget (QListWidget): The QListWidget instance to retrieve 
                 items from.
 
         Returns:
-            list: A list of strings representing the items in the QListWidget.
+            list: The keys of the items' statistics, in the QListWidget's order.
         """
-        return [list_widget.item(i).text() for i in range(list_widget.count())]
+        return [list_widget.item(i).data(Qt.UserRole) for i in range(list_widget.count())]
 
     def showEvent(self, a0):
         """Function to run when the dialog is oppened."""

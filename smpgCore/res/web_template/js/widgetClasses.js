@@ -72,6 +72,8 @@ class BBPlot {
                 r: (d) => this.getPointRadius(d),
             },
             data: {
+                // the series keep their ids; the legend and the tooltip show their names
+                names: Object.fromEntries(Object.keys(displayNames).map((id) => [id, getDisplayName(id)])),
                 labels: {
                     format: (value, id, index) => this.isMarkerAt(id, index) ? `${Math.round(value)} ${CHART_VALUE_UNIT}` : "",
                     position: (type, value, id, index) => this.getMarkerLabelOffset(type, id, index),
@@ -637,15 +639,19 @@ class Table {
                     .append("th")
                     .classed("w3-hide", d => d === "[hide header]")
                     .attr("colspan", d => data[d][0].length)
-                        .text(d => d);
+                        .text(d => getDisplayName(d));
             
                     // each cell with its unit, color and action, from its row and column (see
-                    // tableUnits, tableColors and tableActions); a cell with an action is a button
+                    // getDisplayUnit(), tableColors and tableActions); a cell with an action is a
+                    // button. A row's first cell is its id, shown by its short name, and a header
+                    // row's cells are ids, shown by their names (see getDisplayName())
                     table.append("tbody").selectAll("tr")
                         .data(d => data[d].map(row => ({ row, headerRow: data[d].find(r => r[0] === null) })))
                         .join("tr").selectAll("td")
-                            .data(({ row, headerRow }) => row.map((value, column) => ({ value,
-                                unit: getTableCellUnit(row, column, headerRow),
+                            .data(({ row, headerRow }) => row.map((value, column) => ({
+                                value: typeof value === "string" && (column === 0 || row[0] === null)
+                                    ? getDisplayName(value, { short: column === 0 }) : value,
+                                unit: getTableCellUnit(row, column),
                                 color: getTableCellColor(row, column, headerRow),
                                 action: getTableCellAction(this.actions, row, column, headerRow) })))
                             .join("td")
@@ -714,44 +720,44 @@ class chartCard {
     constructor(containerSelector, smpgOpts = {}) {
         this.cardTypes = {
             "Empty Widget": {
-                "full title": "Empty Widget",
+                "full title": getDisplayName("Empty Widget"),
                 "cardElementsBuilder": () => {return {}},
             },
             "Seasonal Accumulations": {
-                "full title": "Seasonal Accumulations",
+                "full title": getDisplayName("Seasonal Accumulations"),
                 "cardElementsBuilder": makeAccumulationsCard,
             }, 
             "Current Year Status": {
-                "full title": `${ignoreCurrentSeason ? "" : `Current Year Status: ${datasetProperties.current_season_id}.`} Climatology: [${datasetProperties.climatology_year_ids[0]}, ${getLast(datasetProperties.climatology_year_ids)}]`,
+                "full title": `${ignoreCurrentSeason ? "" : `${getDisplayName("Current Year Status")}: ${datasetProperties.current_season_id}.`} Climatology: [${datasetProperties.climatology_year_ids[0]}, ${getLast(datasetProperties.climatology_year_ids)}]`,
                 "cardElementsBuilder": makeCurrentYearCard,
             }, 
             "Ensemble": {
-                "full title": "Ensemble",
+                "full title": getDisplayName("Ensemble"),
                 "cardElementsBuilder": makeEnsembleCard,
             },
             "Seasonal Accumulation Percentiles": {
-                "full title": "Seasonal Accumulation Percentiles",
+                "full title": getDisplayName("Seasonal Accumulation Percentiles"),
                 "cardElementsBuilder": makeAccumulationPercentilesCard,
             },
         };
         if (hasForecast) {
             this.cardTypes["Ensemble with Forecast"] = {
-                "full title": "Ensemble with Forecast",
+                "full title": getDisplayName("Ensemble with Forecast"),
                 "cardElementsBuilder": makeEnsembleWithForecastCard,
             };
             this.cardTypes["Seasonal Accumulation Percentiles with Forecast"] = {
-                "full title": "Seasonal Accumulation Percentiles with Forecast",
+                "full title": getDisplayName("Seasonal Accumulation Percentiles with Forecast"),
                 "cardElementsBuilder": makeForecastAccumulationPercentilesCard,
             };
         }
         if (hasMap) {
             this.cardTypes["Map"] = {
-                "full title": "Map",
+                "full title": getDisplayName("Map"),
                 "cardElementsBuilder": makeMapCard,
             };
         }
         this.cardTypes["Rich Text"] = {
-            "full title": "Rich Text",
+            "full title": getDisplayName("Rich Text"),
             "cardElementsBuilder": makeTextEditorCard,
         };
         // an unavailable type is recorded in invalidCardType by setProperties() below
@@ -796,7 +802,7 @@ class chartCard {
             .join("button")
                 .attr("class", "card-title-select-button w3-bar-item w3-button")
                 .attr("value", d => d)
-                .text(d => d)
+                .text(d => getDisplayName(d))
             .on("click.selectCardType", (event) => {
                 const graphTypeSelectContent = this.graphTypeSelectContent;
                 graphTypeSelectContent.classed("w3-show", false);

@@ -54,12 +54,14 @@ function getYearInViewPctOfAverage(place) {
 }
 
 /**
- * Returns how the maps name a statistic: the year in view's says which year it is.
+ * Returns how the maps name a statistic (see getDisplayName()): the year in view's says which
+ * year it is, with its short name.
  * @param {string} statId - A map statistic.
  * @returns {string} E.g. "1994-1995, % of Average".
  */
 function getMapStatLabel(statId) {
-    return statId === YEAR_IN_VIEW_MAP_STAT && yearInView ? `${yearInView}, % of Average` : statId;
+    return statId === YEAR_IN_VIEW_MAP_STAT && yearInView
+        ? `${yearInView}, ${getDisplayName(statId, { short: true })}` : getDisplayName(statId);
 }
 
 /**

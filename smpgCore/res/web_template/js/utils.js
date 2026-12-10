@@ -704,18 +704,43 @@ function refreshRestoreWidgetMenu(menuContent) {
 }
 
 /**
+ * Returns the name shown for an id: a statistic, a chart series, a table's row or title, a card
+ * type (see DISPLAY_NAMES in utils.py, received as displayNames). {period} and {period_lower}
+ * become the data's period unit ("Dekad", "dekad").
+ * @param {string} id - The id, e.g. "Total up to Current Period Pct. of Avg.".
+ * @param {Object} [options] - {short}: the short name (table rows), when the id has one.
+ * @returns {string} The name; the id itself when it has none (e.g. a year, or older data).
+ */
+function getDisplayName(id, { short = false } = {}) {
+    const entry = Object.prototype.hasOwnProperty.call(displayNames, id) ? displayNames[id] : null;
+    if (!entry) { return id; }
+    const name = short ? (entry.short ?? entry.name) : entry.name;
+    return name.replaceAll("{period}", period_unit).replaceAll("{period_lower}", period_unit.toLowerCase());
+}
+
+/**
+ * Returns the unit shown after an id's values in the tables ("mm", "%"), or null.
+ * @param {string} id - The id, e.g. "LTA".
+ * @returns {string|null}
+ */
+function getDisplayUnit(id) {
+    return (Object.prototype.hasOwnProperty.call(displayNames, id) ? displayNames[id].unit : null) ?? null;
+}
+
+/**
  * Updates a D3-bound <select> element's options to match the given data array.
  * Uses D3's join pattern to enter new options, keep existing ones, and remove stale entries.
  * @param {d3.Selection} selectElement - The D3 selection of the <select> element.
  * @param {Array<string>} items - The list of option values/texts to populate.
+ * @param {Function} [label] - Returns an option's text from its value; the value by default.
  */
-function updateSelect(selectElement, items) {
+function updateSelect(selectElement, items, label = (d) => d) {
     selectElement.selectAll("option")
         .data(items)
         .join(
             enter => enter.append("option")
                 .attr("value", d => d)
-                .text(d => d),
+                .text(label),
             update => update, // Existing elements don't need changes if data matches
             exit => exit.remove() // Remove options no longer in the data
         );

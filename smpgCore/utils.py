@@ -20,6 +20,132 @@ LATE_STR = 'Late'
 NO_REFERENCE_STR = 'No Reference'
 YET_TO_START_STR = 'Yet to Start'
 
+# The names shown for the plugin's and the web report's ids (statistics, chart series, table
+# rows and titles, card types), in one place: the ids stay as they are (they're the data's keys,
+# saved in layouts, Parameters.json and Rich Text tokens), only their names change here. Each id
+# has its "name", and may have a "short" name (shown in table rows) and a "unit" (shown after a
+# table's value). A name can hold {period} or {period_lower}, the data's period unit ("Dekad",
+# "dekad"). The report receives this table in data.js (display_names_json, see getDisplayName())
+DISPLAY_NAMES = {
+    # Statistics: the maps', and the values shown in the charts' tables
+    'None': {'name': 'None'},
+    'Current Accumulation to Present': {'name': 'Current Accumulation to Present', 'short': 'Current Accumulation', 'unit': 'mm'},
+    'Current Accumulation to Forecast': {'name': 'Current Accumulation to Forecast', 'short': 'Accumulation with Forecast', 'unit': 'mm'},
+    'Average Total': {'name': 'Average Total'},
+    'LTA': {'name': 'LTA', 'unit': 'mm'},
+    'LTA up to Current Period': {'name': 'LTA up to Current Period', 'short': 'LTA', 'unit': 'mm'},
+    'St. Dev.': {'name': 'St. Dev.', 'unit': 'mm'},
+    'Current Period Pct. of Avg.': {'name': 'Current Period Pct. of Avg.'},
+    'Total up to Current Period Pct. of Avg.': {'name': 'Total up to Current Period Pct. of Avg.', 'short': '% of Average', 'unit': '%'},
+    'Total up to Forecast Pct. of Avg.': {'name': 'Total up to Forecast Pct. of Avg.'},
+    'Forecast 1st Period Pct. of Avg.': {'name': 'Forecast 1st Period Pct. of Avg.'},
+    'Forecast 2nd Period Pct. of Avg.': {'name': 'Forecast 2nd Period Pct. of Avg.'},
+    'Forecast 3rd Period Pct. of Avg.': {'name': 'Forecast 3rd Period Pct. of Avg.'},
+    'Forecast Accumulation Pct. of Avg.': {'name': 'Forecast Accumulation Pct. of Avg.'},
+    'Current Season Pctl.': {'name': 'Current Season Pctl.', 'unit': '%'},
+    'Forecast Pctl.': {'name': 'Forecast Pctl.', 'unit': '%'},
+    'Seasonal 67 Pctl.': {'name': 'Seasonal 67 Pctl.', 'short': '67 Percentile', 'unit': 'mm'},
+    'Seasonal 33 Pctl.': {'name': 'Seasonal 33 Pctl.', 'short': '33 Percentile', 'unit': 'mm'},
+    'Seasonal 11 Pctl.': {'name': 'Seasonal 11 Pctl.', 'short': '11 Percentile', 'unit': 'mm'},
+    'Seasonal Forecast 67 Pctl.': {'name': 'Seasonal Forecast 67 Pctl.', 'short': '67 Percentile', 'unit': 'mm'},
+    'Seasonal Forecast 33 Pctl.': {'name': 'Seasonal Forecast 33 Pctl.', 'short': '33 Percentile', 'unit': 'mm'},
+    'Seasonal Forecast 11 Pctl.': {'name': 'Seasonal Forecast 11 Pctl.', 'short': '11 Percentile', 'unit': 'mm'},
+    'Ensemble Med.': {'name': 'Ensemble Med.', 'unit': 'mm'},
+    'Ensemble Med. w. Forecast': {'name': 'Ensemble Med. w. Forecast', 'unit': 'mm'},
+    'Ensemble Med. Pct. of Avg.': {'name': 'Ensemble Med. Pct. of Avg.', 'unit': '%'},
+    'Ensemble Med. w Forecast Pct. of Avg.': {'name': 'Ensemble Med. w Forecast Pct. of Avg.', 'unit': '%'},
+    'Ensemble Med. Pctl.': {'name': 'Ensemble Med. Pctl.', 'unit': '%'},
+    'Ensemble Med. Pctl. w. Forecast': {'name': 'Ensemble Med. Pctl. w. Forecast', 'unit': '%'},
+    'Probability Above Normal': {'name': 'Probability Above Normal', 'short': 'Above Normal', 'unit': '%'},
+    'Probability of Normal': {'name': 'Probability of Normal', 'short': 'Normal', 'unit': '%'},
+    'Probability Below Normal': {'name': 'Probability Below Normal', 'short': 'Below Normal', 'unit': '%'},
+    'Probability Above Normal w. Forecast': {'name': 'Probability Above Normal w. Forecast', 'short': 'Above Normal', 'unit': '%'},
+    'Probability of Normal w. Forecast': {'name': 'Probability of Normal w. Forecast', 'short': 'Normal', 'unit': '%'},
+    'Probability Below Normal w. Forecast': {'name': 'Probability Below Normal w. Forecast', 'short': 'Below Normal', 'unit': '%'},
+    'Start of Season': {'name': 'Start of Season', 'short': 'Current SOS'},
+    'Start of Season of Avg.': {'name': 'Start of Season of Avg.', 'short': 'Median SOS of Climatology'},
+    'Start of Season Anomaly': {'name': 'Start of Season Anomaly', 'short': 'SOS anomaly'},
+    'Forecast Start of Season': {'name': 'Forecast Start of Season', 'short': 'SOS with forecast'},
+    'Forecast Start of Season Anomaly': {'name': 'Forecast Start of Season Anomaly', 'short': 'SOS anomaly with forecast'},
+    # the year in view's map (YEAR_IN_VIEW_MAP_STAT in yearInView.js); with a year, "<year>, <short>"
+    'Year in View: % of Average': {'name': 'Year in View: % of Average', 'short': '% of Average'},
+
+    # Chart series that are only in the report
+    'Climatology Average': {'name': 'Climatology Average'},
+    'LTA (Sel. Yrs.)': {'name': 'LTA (Sel. Yrs.)'},
+    'LTA±20%': {'name': 'LTA±20%'},
+    'LTA±St. Dev.': {'name': 'LTA±St. Dev.'},
+    '(33, 67) Pctl.': {'name': '(33, 67) Pctl.'},
+    'Current Season': {'name': 'Current Season'},
+    'Current Season Accumulation': {'name': 'Current Season Accumulation'},
+    'Forecast': {'name': 'Forecast'},
+    'Forecast Accumulation': {'name': 'Forecast Accumulation'},
+    'E. LTA±St. Dev.': {'name': 'E. LTA±St. Dev.'},
+    'E. LTA w. Forecast±St. Dev.': {'name': 'E. LTA w. Forecast±St. Dev.'},
+    'E. (33, 67) Pctl.': {'name': 'E. (33, 67) Pctl.'},
+    'E. w. Forecast (33, 67) Pctl.': {'name': 'E. w. Forecast (33, 67) Pctl.'},
+    'Seasonal Accumulation': {'name': 'Seasonal Accumulation'},
+    'Seasonal Accumulation to Present': {'name': 'Seasonal Accumulation to Present'},
+    'Seasonal Accumulation to Forecast': {'name': 'Seasonal Accumulation to Forecast'},
+    '67 Pctl.': {'name': '67 Pctl.'},
+    '33 Pctl.': {'name': '33 Pctl.'},
+    'D0: 31 Pctl.': {'name': 'D0: 31 Pctl.'},
+    'D1: 21 Pctl.': {'name': 'D1: 21 Pctl.'},
+    'D2: 11 Pctl.': {'name': 'D2: 11 Pctl.'},
+    'D3: 6 Pctl.': {'name': 'D3: 6 Pctl.'},
+    'D4: 3 Pctl.': {'name': 'D4: 3 Pctl.'},
+
+    # Chart labels: the start of season lines, the current period, the monitoring season
+    'Median SOS of Climatology': {'name': 'Median SOS of Climatology'},
+    'SOS of Current Season': {'name': 'SOS of Current Season'},
+    'Possible SOS': {'name': 'Possible SOS'},
+    'SOS of Forecast': {'name': 'SOS of Forecast'},
+    'Possible SOS of Forecast': {'name': 'Possible SOS of Forecast'},
+    'Current Period': {'name': 'Current {period_lower}'},
+    'Monitoring Season': {'name': 'Monitoring Season'},
+
+    # Table titles and column headers
+    'Assessment at EOS': {'name': 'Assessment at EOS'},
+    'Assessment at Current Period': {'name': 'Assessment at Current {period}'},
+    'EOS Statistics': {'name': 'EOS Statistics'},
+    'Probability at EOS': {'name': 'Probability at EOS'},
+    'Start of Season (SOS)': {'name': 'Start of Season (SOS)'},
+    'Historical Rainfall Statistics': {'name': 'Historical Rainfall Statistics'},
+    'Current Season Statistics': {'name': 'Current Season Statistics'},
+    'Sel. Yrs.': {'name': 'Sel. Yrs.'},
+    'Clim.': {'name': 'Clim.'},
+
+    # Card types (smpgCardType, saved in layouts)
+    'Empty Widget': {'name': 'Empty Widget'},
+    'Seasonal Accumulations': {'name': 'Seasonal Accumulations'},
+    'Current Year Status': {'name': 'Current Year Status'},
+    'Ensemble': {'name': 'Ensemble'},
+    'Ensemble with Forecast': {'name': 'Ensemble with Forecast'},
+    'Seasonal Accumulation Percentiles': {'name': 'Seasonal Accumulation Percentiles'},
+    'Seasonal Accumulation Percentiles with Forecast': {'name': 'Seasonal Accumulation Percentiles with Forecast'},
+    'Map': {'name': 'Map'},
+    'Rich Text': {'name': 'Rich Text'},
+}
+
+def display_name(key: str, short: bool = False, period_unit: Optional[str] = None) -> str:
+    """Returns the name shown for an id (see DISPLAY_NAMES); the id itself if it has none.
+
+    Args:
+        key (str): The id, e.g. 'Total up to Current Period Pct. of Avg.'.
+        short (bool, optional): The short name, when the id has one. Defaults to False.
+        period_unit (str, optional): The data's period unit, e.g. 'Dekad', for {period} and
+            {period_lower}. Defaults to 'Period'.
+
+    Returns:
+        str: The name.
+    """
+    entry = DISPLAY_NAMES.get(key)
+    if entry is None:
+        return key
+    name = entry.get('short', entry['name']) if short else entry['name']
+    unit = period_unit or 'Period'
+    return name.replace('{period}', unit).replace('{period_lower}', unit.lower())
+
 # TODO: separate computation properties from dataset properties
 class Properties:
     """This class represents the properties of a time series dataset.

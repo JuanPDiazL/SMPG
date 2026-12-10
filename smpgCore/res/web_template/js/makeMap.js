@@ -908,7 +908,8 @@ class mapControlPanel {
      * Lists the statistics in the control panel's menu: the year in view's too while there is one.
      */
     refreshStatOptions() {
-        updateSelect(this.legendStatSelect, yearInView ? [...mapFields, YEAR_IN_VIEW_MAP_STAT] : mapFields);
+        updateSelect(this.legendStatSelect, yearInView ? [...mapFields, YEAR_IN_VIEW_MAP_STAT] : mapFields,
+            (statId) => getDisplayName(statId));
         this.legendStatSelect.property("value", this.map.options.legend_stat);
     }
 

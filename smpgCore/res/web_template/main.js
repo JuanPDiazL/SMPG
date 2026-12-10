@@ -27,6 +27,8 @@ for (const [name, value] of Object.entries(reportData.texts)) {
 // Parse data
 var datasetProperties = JSON.parse(dataset_properties_json);
 var parameters = JSON.parse(parameters_json);
+// The names shown for the report's ids (see getDisplayName()); without them (older data), the ids
+var displayNames = isDeclared("display_names_json") ? JSON.parse(display_names_json) : {};
 var place_general_stats = readTable(reportData, "place_general_stats_csv", csvParse);
 var place_long_term_stats = readPlaceTables(reportData, "place_long_term_stats_csv_obj");
 var seasonal_current_totals = readTable(reportData, "seasonal_current_totals_csv", csvParseRows);

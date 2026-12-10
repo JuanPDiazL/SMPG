@@ -5,7 +5,7 @@ from qgis.core import (
 )
 
 from ..pyqgis_utils import *
-from ..utils import Properties
+from ..utils import Properties, display_name
 
 styles = {
     "total_rainfall": {
@@ -201,7 +201,7 @@ def generate_layers_from_csv(map_layer: QgsVectorLayer, join_field: str, selecte
     # Create vector layers
     for stat in selected_stats:
         map_clone = map_layer.clone()
-        rename_layer(map_clone, suffix=f'_{stat}')
+        rename_layer(map_clone, suffix=f'_{display_name(stat, period_unit=dataset_properties.period_unit_id)}')
         add_to_project(map_clone)
         stat_key = attribute_style_relation[stat]['key'] if 'key' in attribute_style_relation[stat] else stat
         class_attribute = f'{os.path.splitext(os.path.basename(data[attribute_style_relation[stat]["data"]]["path"]))[0]}_{stat_key}'
