@@ -188,7 +188,6 @@ Github Project Page: {self.metadata["homepage"]}
         self.similarYearsRadioButton.toggled.connect(self.year_selection_rb_event)
         self.selectYearsButton.clicked.connect(self.select_years_btn_event)
         self.forecastLengthSpinBox.valueChanged.connect(self.update_map_stats_list)
-        self.forecastLengthSpinBox.valueChanged.connect(self.update_forecast_length_suffix)
         self.ignoreCurrentSeasonCheckBox.stateChanged.connect(self.ignore_current_season_cb_changed_event)
 
         self.loadFileButton.clicked.connect(self.load_file_btn_event)
@@ -326,7 +325,7 @@ Github Project Page: {self.metadata["homepage"]}
         # update analysis parameters
         self.forecastLengthSpinBox.setEnabled(True)
         self.forecastLengthSpinBox.setValue(parameters.forecast_length)
-        self.update_forecast_length_suffix()
+        self.forecastLengthSpinBox.setSuffix(f" {self.dataset_properties.period_unit_id}(s)")
         
         self.rainySeasonDetectionButton.setEnabled(True)
         self.rainy_season_detection_dialog.sosEnabled = parameters.rainy_season_detection_enabled
@@ -763,14 +762,6 @@ Current {dataset_properties.period_unit_id}: {sub_season_ids[dataset_properties.
             return
         self.reference_layer = layer_preload
         self.referenceShapefilePathLineEdit.setText(shp_source)
-
-    def update_forecast_length_suffix(self):
-        """Shows the forecast length's period unit, in the singular for 1 ("1 Dekad")."""
-        dataset_properties = getattr(self, 'dataset_properties', None)
-        if dataset_properties is None:
-            return
-        plural = '' if self.forecastLengthSpinBox.value() == 1 else 's'
-        self.forecastLengthSpinBox.setSuffix(f" {dataset_properties.period_unit_id}{plural}")
 
     def update_map_stats_list(self):
         """Function to update the map stat fields based on the current form state."""
