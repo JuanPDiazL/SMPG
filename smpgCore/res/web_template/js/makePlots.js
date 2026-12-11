@@ -522,31 +522,26 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
                 ratio: 1.75,
             },
         },
+        // every season's bars in one slot: up to the end of the forecast (pink) behind, up to the
+        // current period in front
         groups: [
             [
-                'Current Season',
-                'Current Forecast',
-            ],
-            [
-                'Seasonal Accumulation to Present',
                 'Seasonal Accumulation to Forecast',
+                'Seasonal Accumulation to Present',
+                'Current Season',
             ],
         ],
     };
     
     const xsDefinition = {
         'default_xs': ascendingArray(xNames.length),
-        'end_xs': [xNames.length - 1],
     };
-    const xsDataRelation = {
-        'Current Season': 'end_xs',
-        'Current Forecast': 'end_xs',
-    };
+    // the three bar series are on every season's position, so their bars share its slot
+    const xsDataRelation = {};
     const plotTypes = {
         'Seasonal Accumulation to Present': 'bar',
         'Seasonal Accumulation to Forecast': 'bar',
         'Current Season': 'bar',
-        'Current Forecast': 'bar',
         'Climatology Average': 'line',
         'D4: 3 Pctl.': 'line',
         'D3: 6 Pctl.': 'line',
@@ -558,10 +553,13 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
     const getForecastAccumulationsCurrentPlotData = (index) => {
         const xLength = seasonal_current_totals[index].length + 1;
         return {
-            'Seasonal Accumulation to Forecast': seasonal_forecast_totals[index],
+            // the past seasons' and then the current season's accumulation to the end of the forecast
+            'Seasonal Accumulation to Forecast': [...seasonal_forecast_totals[index],
+                place_general_stats[index]['Current Accumulation to Forecast']],
             'Seasonal Accumulation to Present': seasonal_current_totals[index],
-            'Current Forecast': [place_general_stats[index]['Current Accumulation to Forecast']],
-            'Current Season': [place_general_stats[index]['Current Accumulation to Present']],
+            // empty for the past seasons, so its bar is at the current season's position
+            'Current Season': [...seasonal_current_totals[index].map(() => null),
+                place_general_stats[index]['Current Accumulation to Present']],
             'Climatology Average': extendScalar(place_general_stats[index]['Climatology Average at Forecast'], xLength),
             '67 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 67 Pctl.'], xLength),
             '33 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 33 Pctl.'], xLength),

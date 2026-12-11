@@ -78,7 +78,6 @@ DISPLAY_NAMES = {
     '(33, 67) Pctl.': {'name': '(33, 67) Pctl.'},
     'Current Season': {'name': 'Current Season'},
     'Current Season Accumulation': {'name': 'Current Season Accumulation'},
-    'Current Forecast': {'name': 'Current Forecast'},
     'Forecast': {'name': 'Forecast'},
     'Forecast Accumulation': {'name': 'Forecast Accumulation'},
     'E. LTA±St. Dev.': {'name': 'Ens. Mean ± St. Dev.'},
