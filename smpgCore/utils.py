@@ -147,6 +147,195 @@ def display_name(key: str, short: bool = False, period_unit: Optional[str] = Non
     unit = period_unit or 'Period'
     return name.replace('{period}', unit).replace('{period_lower}', unit.lower())
 
+# The map legends, for the QGIS layers and the web report's maps (see build_map_legends()): each
+# legend's classes, in order, with their label and color, and the values they take. A class takes
+# a value equal to its "value", or one between its "min" and "max" (either can be left out); "min"
+# is included and "max" isn't, unless "minIncluded" or "maxIncluded" say otherwise (on the class,
+# or on the legend for all its classes). A class with neither takes every value. The report
+# receives them in data.js (map_legends_json, see getMapLegend()); the QGIS layers' symbology is
+# built from them (see qgis_symbology() in QGISExporter.py)
+MAP_LEGENDS = {
+    "none": {"classes": [
+        {"label": "Uncategorized", "color": "#aaaf"},
+    ]},
+    "pct-of-average": {"classes": [
+        {"label": "0-20", "color": "#85003d", "min": 0, "max": 20},
+        {"label": "20-40", "color": "#c1234c", "min": 20, "max": 40},
+        {"label": "40-60", "color": "#ef612a", "min": 40, "max": 60},
+        {"label": "60-80", "color": "#f99906", "min": 60, "max": 80},
+        {"label": "80-90", "color": "#f9c700", "min": 80, "max": 90},
+        {"label": "90-110", "color": "#ebe8de", "min": 90, "max": 110},
+        {"label": "110-120", "color": "#b7eaff", "min": 110, "max": 120},
+        {"label": "120-140", "color": "#5ac2fa", "min": 120, "max": 140},
+        {"label": "140-160", "color": "#0089d0", "min": 140, "max": 160},
+        {"label": "160-200", "color": "#004cbf", "min": 160, "max": 200},
+        {"label": "200-300", "color": "#0f0fbe", "min": 200, "max": 300},
+        {"label": "≥300", "color": "#2f2f4f", "min": 300},
+    ]},
+    "rainfall-total": {"classes": [
+        {"label": "0-1", "color": "#f0f0f0", "min": 0, "max": 1},
+        {"label": "1-5", "color": "#d9d9d9", "min": 1, "max": 5},
+        {"label": "5-10", "color": "#bdbdbd", "min": 5, "max": 10},
+        {"label": "10-20", "color": "#d99a5b", "min": 10, "max": 20},
+        {"label": "20-30", "color": "#f08a24", "min": 20, "max": 30},
+        {"label": "30-50", "color": "#ffa01a", "min": 30, "max": 50},
+        {"label": "50-75", "color": "#ffc226", "min": 50, "max": 75},
+        {"label": "75-100", "color": "#ffe14d", "min": 75, "max": 100},
+        {"label": "100-150", "color": "#fff4a8", "min": 100, "max": 150},
+        {"label": "150-200", "color": "#d9f0a3", "min": 150, "max": 200},
+        {"label": "200-300", "color": "#addd8e", "min": 200, "max": 300},
+        {"label": "300-400", "color": "#78c679", "min": 300, "max": 400},
+        {"label": "400-500", "color": "#41ab5d", "min": 400, "max": 500},
+        {"label": "500-750", "color": "#238443", "min": 500, "max": 750},
+        {"label": "750-1000", "color": "#9fd6f7", "min": 750, "max": 1000},
+        {"label": "1000-1500", "color": "#4ea8f2", "min": 1000, "max": 1500},
+        {"label": "1500-2000", "color": "#1f6fe0", "min": 1500, "max": 2000},
+        {"label": "2000-2500", "color": "#2342c8", "min": 2000, "max": 2500},
+        {"label": "2500-3000", "color": "#26309a", "min": 2500, "max": 3000},
+        {"label": "3000-4000", "color": "#1b1f6e", "min": 3000, "max": 4000},
+        {"label": "4000-5000", "color": "#5900ff", "min": 4000, "max": 5000},
+        {"label": "5000-7000", "color": "#9200ff", "min": 5000, "max": 7000},
+        {"label": "7000-10000", "color": "#c800ff", "min": 7000, "max": 10000},
+        {"label": "≥10000", "color": "#ff00e6", "min": 10000},
+    ]},
+    "probability-below-normal": {"classes": [
+        {"label": "0-15", "color": "#2b83ba", "min": 0, "max": 15},
+        {"label": "15-30", "color": "#74b7ae", "min": 15, "max": 30},
+        {"label": "30-45", "color": "#e7f6b8", "min": 30, "max": 45},
+        {"label": "45-60", "color": "#ffe8a4", "min": 45, "max": 60},
+        {"label": "60-75", "color": "#feba6e", "min": 60, "max": 75},
+        {"label": "75-90", "color": "#ed6e43", "min": 75, "max": 90},
+        {"label": "90-100", "color": "#d7191c", "min": 90, "max": 100, "maxIncluded": True},
+    ]},
+    "probability-normal-or-above": {"classes": [
+        {"label": "0-20", "color": "#e0e0e0", "min": 0, "max": 20},
+        {"label": "20-40", "color": "#f0f9e8", "min": 20, "max": 40},
+        {"label": "40-60", "color": "#bae4bc", "min": 40, "max": 60},
+        {"label": "60-80", "color": "#7bccc4", "min": 60, "max": 80},
+        {"label": "80-90", "color": "#43a2ca", "min": 80, "max": 90},
+        {"label": "90-100", "color": "#0868ac", "min": 90, "max": 100, "maxIncluded": True},
+    ]},
+    "percentile-classes": {"minIncluded": False, "maxIncluded": True, "classes": [
+        {"label": "Exceptionally Dry", "color": "#7e0006", "max": 2},
+        {"label": "Extremely Dry", "color": "#e20b00", "min": 2, "max": 5},
+        {"label": "Severely Dry", "color": "#e35a1a", "min": 5, "max": 10},
+        {"label": "Moderately Dry", "color": "#faaf00", "min": 10, "max": 20},
+        {"label": "Abnormally Dry", "color": "#faff0f", "min": 20, "max": 30},
+        {"label": "Normal", "color": "#e0e0e0", "min": 30, "max": 70},
+        {"label": "Wetter than Normal", "color": "#a6cee3", "min": 70, "max": 90},
+        {"label": "Extremely Wet", "color": "#1f78b4", "min": 90},
+    ]},
+}
+
+# Each map statistic's legend (an id of MAP_LEGENDS, or "sos-start" / "sos-anomaly", built from the
+# data by build_map_legends())
+MAP_STAT_LEGENDS = {
+    'None': 'none',
+    'Current Accumulation to Present': 'rainfall-total',
+    'Average Total': 'rainfall-total',
+    'Current Period Pct. of Avg.': 'pct-of-average',
+    'Total up to Current Period Pct. of Avg.': 'pct-of-average',
+    'Total up to Forecast Pct. of Avg.': 'pct-of-average',
+    'Forecast 1st Period Pct. of Avg.': 'pct-of-average',
+    'Forecast 2nd Period Pct. of Avg.': 'pct-of-average',
+    'Forecast 3rd Period Pct. of Avg.': 'pct-of-average',
+    'Forecast Accumulation Pct. of Avg.': 'pct-of-average',
+    'Ensemble Med. Pct. of Avg.': 'pct-of-average',
+    'Ensemble Med. w Forecast Pct. of Avg.': 'pct-of-average',
+    # the year in view's map (YEAR_IN_VIEW_MAP_STAT in yearInView.js)
+    'Year in View: % of Average': 'pct-of-average',
+    'Probability Below Normal': 'probability-below-normal',
+    'Probability Below Normal w. Forecast': 'probability-below-normal',
+    'Probability of Normal': 'probability-normal-or-above',
+    'Probability of Normal w. Forecast': 'probability-normal-or-above',
+    'Probability Above Normal': 'probability-normal-or-above',
+    'Probability Above Normal w. Forecast': 'probability-normal-or-above',
+    'Ensemble Med. Pctl.': 'percentile-classes',
+    'Ensemble Med. Pctl. w. Forecast': 'percentile-classes',
+    'Current Season Pctl.': 'percentile-classes',
+    'Forecast Pctl.': 'percentile-classes',
+    'Start of Season': 'sos-start',
+    'Forecast Start of Season': 'sos-start',
+    'Start of Season Anomaly': 'sos-anomaly',
+    'Forecast Start of Season Anomaly': 'sos-anomaly',
+}
+
+# The start of season legend's colors: "No Start", "Possible Start", then one per period of the
+# monitoring season; a start after the last of them is shown with it, as "≥<period>" (see
+# get_start_of_season() and build_map_legends())
+SOS_START_COLORS = [
+    '#fff77d', '#dfd75d',
+    '#6e00c9', '#bf4fe0', '#e3adf5', '#0094ad', '#21d6ff', '#8cf2ff', '#00bd2e', '#a1ff96', '#a3ffcc',
+    '#f07500', '#ff9126', '#ffb8ab', '#004da8', '#005ce6', '#0070ff', '#f7e8cc', '#e6c996', '#cfa836',
+    '#966300',
+]
+
+# The start of season anomaly legend: "Yet to Start", then from 4 periods early or more to 4 late
+# or more (see sos_anomaly_label()), with the period unit abbreviated in its labels
+SOS_ANOMALY_COLORS = {
+    YET_TO_START_STR: '#fff77d',
+    -4: '#004280', -3: '#0073f0', -2: '#008ff5', -1: '#00a6f5',
+    0: '#cccccc',
+    1: '#ffd4e6', 2: '#ffc78f', 3: '#ff734a', 4: '#ba0070',
+}
+PERIOD_UNIT_ABBREVIATIONS = {'Dekad': 'Dk.', 'Pentad': 'Pn.', 'Month': 'Mo.'}
+
+def sos_anomaly_label(anomaly: float, period_unit: str, abbreviate: bool = False) -> str:
+    """Returns how a start of season anomaly is written: the data's value, or its map legend's
+    label, e.g. "1 Dekad Late", "2 Pentads Early", "≥4 Months Late", "Average" ("1 Dk. Late" when
+    abbreviated). Anomalies of 4 periods or more are written "≥4".
+
+    Args:
+        anomaly (float): The current start minus the median start, in periods; NaN without a
+            current start.
+        period_unit (str): The data's period unit, e.g. 'Dekad'.
+        abbreviate (bool, optional): The unit abbreviated, for the legend. Defaults to False.
+
+    Returns:
+        str: The anomaly's text; YET_TO_START_STR when it's NaN.
+    """
+    if np.isnan(anomaly):
+        return YET_TO_START_STR
+    periods = int(abs(anomaly))
+    if periods == 0:
+        return 'Average'
+    count = '≥4' if periods >= 4 else str(periods)
+    if abbreviate:
+        unit = PERIOD_UNIT_ABBREVIATIONS.get(period_unit, period_unit)
+    else:
+        unit = period_unit if periods == 1 else f'{period_unit}s'
+    return f'{count} {unit} {"Late" if anomaly > 0 else "Early"}'
+
+def build_map_legends(properties) -> dict:
+    """Returns the map legends of a dataset: MAP_LEGENDS, and the two built from its data, the
+    start of season's ("sos-start": "No Start", "Possible Start" and the monitoring season's
+    periods) and its anomaly's ("sos-anomaly", in the data's period unit).
+
+    Args:
+        properties (Properties): The dataset's properties (period_unit_id,
+            sub_season_monitoring_ids).
+
+    Returns:
+        dict: The legends by id, in the format of MAP_LEGENDS.
+    """
+    starts = [NO_START_STR, POSSIBLE_START_STR] + list(properties.sub_season_monitoring_ids)
+    start_classes = []
+    for index, (start, color) in enumerate(zip(starts, SOS_START_COLORS)):
+        # the last color takes the later starts too, written "≥<period>" by get_start_of_season()
+        if index == len(SOS_START_COLORS) - 1 and len(starts) > len(SOS_START_COLORS):
+            start = f'≥{start}'
+        start_classes.append({'label': start, 'color': color, 'value': start})
+    unit = properties.period_unit_id
+    anomaly_classes = [{'label': YET_TO_START_STR, 'color': SOS_ANOMALY_COLORS[YET_TO_START_STR],
+                        'value': YET_TO_START_STR}]
+    for anomaly in range(-4, 5):
+        anomaly_classes.append({'label': sos_anomaly_label(anomaly, unit, abbreviate=True),
+                                'color': SOS_ANOMALY_COLORS[anomaly],
+                                'value': sos_anomaly_label(anomaly, unit)})
+    return {**MAP_LEGENDS,
+            'sos-start': {'classes': start_classes},
+            'sos-anomaly': {'classes': anomaly_classes}}
+
 # TODO: separate computation properties from dataset properties
 class Properties:
     """This class represents the properties of a time series dataset.
@@ -917,8 +1106,10 @@ def get_start_of_season(data: pd.Series, clim_avg: pd.Series, historical_years: 
         "fixed_first_threshold": parameters.rainy_season_detection_sos_fixed_first_threshold,
         "fixed_second_threshold": parameters.rainy_season_detection_sos_fixed_second_threshold,
     }
-    indexof_sos_axis_end = min(18 + properties.season_start_index, 
-                               properties.season_end_index) # 18 is the length of the sos legend
+    # the last start written as a period: the legend's last color (see SOS_START_COLORS, after its
+    # "No Start" and "Possible Start"); a later one is written "≥" it
+    indexof_sos_axis_end = min(len(SOS_START_COLORS) - 3 + properties.season_start_index, 
+                               properties.season_end_index)
     def get_sos_class(sos_index):
         if ((sos_index < indexof_sos_axis_end)):
             return properties.sub_season_ids[sos_index]
@@ -962,16 +1153,7 @@ def get_start_of_season(data: pd.Series, clim_avg: pd.Series, historical_years: 
 
     # set sos anomaly
     sos_anomaly = sos_index_current - sos
-    if np.isnan(sos_anomaly):
-        sos_anomaly_class = YET_TO_START_STR
-    elif sos_anomaly <= -4:
-        sos_anomaly_class = f'≥4 {properties.period_unit_id}s Early'
-    elif sos_anomaly >= 4:
-        sos_anomaly_class = f'≥4 {properties.period_unit_id}s Late'
-    elif sos_anomaly == 0:
-        sos_anomaly_class = 'Average'
-    else:
-        sos_anomaly_class = f'{abs(sos_anomaly)} {properties.period_unit_id}s {"Late" if sos_anomaly > 0 else "Early"}'
+    sos_anomaly_class = sos_anomaly_label(sos_anomaly, properties.period_unit_id)
 
     result = {
             'Start of Season Raw': sos_index_current,

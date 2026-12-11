@@ -7,15 +7,16 @@ const UNCAT_COLOR = '#aaaf';
 const builtMapLegends = {};
 
 /**
- * Returns a legend of MAP_LEGENDS (see mapLegends.js) as the map uses it: its classes by label,
- * each with its color and the function that tells whether a value is in it. Each legend is
- * built once, so the statistics sharing it share the same object.
- * @param {string} legendId - One of MAP_LEGENDS' ids.
+ * Returns a legend of mapLegends.legends (MAP_LEGENDS and build_map_legends() in utils.py, see
+ * there for the classes' format) as the map uses it: its classes by label, each with its color and
+ * the function that tells whether a value is in it. Each legend is built once, so the statistics
+ * sharing it share the same object.
+ * @param {string} legendId - One of mapLegends.legends' ids.
  * @returns {Object} {label: {color, function}}, in the classes' order.
  */
 function getMapLegend(legendId) {
     if (!builtMapLegends[legendId]) {
-        const legend = MAP_LEGENDS[legendId];
+        const legend = mapLegends.legends[legendId];
         const categories = {};
         for (const { label, color, value, min, max, ...bounds } of legend.classes) {
             const minIncluded = bounds.minIncluded ?? legend.minIncluded ?? true;
@@ -30,36 +31,9 @@ function getMapLegend(legendId) {
     return builtMapLegends[legendId];
 }
 
-// Each map statistic's legend (see mapLegends.js)
-let mapStatsCategories = {
-    'None': getMapLegend("none"),
-    'Total up to Current Period Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Current Accumulation to Present': getMapLegend("rainfall-total"),
-    'Average Total': getMapLegend("rainfall-total"),
-    'Current Period Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Forecast 1st Period Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Forecast 2nd Period Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Forecast 3rd Period Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Forecast Accumulation Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Total up to Forecast Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Forecast Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Ensemble Med. Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Ensemble Med. w Forecast Pct. of Avg.': getMapLegend("pct-of-average"),
-    'Probability Below Normal': getMapLegend("probability-below-normal"),
-    'Probability Below Normal w. Forecast': getMapLegend("probability-below-normal"),
-    'Probability of Normal': getMapLegend("probability-normal-or-above"),
-    'Probability of Normal w. Forecast': getMapLegend("probability-normal-or-above"),
-    'Probability Above Normal': getMapLegend("probability-normal-or-above"),
-    'Probability Above Normal w. Forecast': getMapLegend("probability-normal-or-above"),
-    'Ensemble Med. Pctl.': getMapLegend("percentile-classes"),
-    'Ensemble Med. Pctl. w. Forecast': getMapLegend("percentile-classes"),
-    'Current Season Pctl.': getMapLegend("percentile-classes"),
-    'Forecast Pctl.': getMapLegend("percentile-classes"),
-    'Start of Season Anomaly': getMapLegend("sos-anomaly"),
-    'Forecast Start of Season Anomaly': getMapLegend("sos-anomaly"),
-};
-// The year in view's percent of average uses the classes of the ensemble median's
-mapStatsCategories[YEAR_IN_VIEW_MAP_STAT] = mapStatsCategories['Ensemble Med. Pct. of Avg.'];
+// Each map statistic's legend (see getMapLegend()), from mapLegends.stat_legends (MAP_STAT_LEGENDS
+// in utils.py); filled by makeD3Map(), as the legends come with the data that main.js reads
+const mapStatsCategories = {};
 
 // The legend modes, which classes a map's legend lists (see getListedLegendClasses()), with their
 // names in the Map Parameters: the range from the first to the last class with places on the
@@ -107,48 +81,6 @@ const mapDescriptions = {
     "Start of Season": "These maps show when the start of a rainy season has begun (for instance: Mar-1). The results of these maps depend on the selected method, and its parameters.",
     "Start of Season Anomaly": "This map shows how many periods the Start of season differs from the average (for instance: 2 Dekads Early)."
 };
-
-const sosClassColors = [
-    '#FFF77D', 
-    '#DFD75D', 
-    '#6E00C9', 
-    '#BF4FE0', 
-    '#E3ADF5', 
-    '#0094AD', 
-    '#21D6FF', 
-    '#8CF2FF', 
-    '#00BD2E', 
-    '#A1FF96', 
-    '#A3FFCC', 
-    '#F07500', 
-    '#FF9126', 
-    '#FFB8AB', 
-    '#004DA8', 
-    '#005CE6', 
-    '#0070FF', 
-    '#F7E8CC', 
-    '#E6C996', 
-    '#CFA836', 
-    '#966300'
-];
-
-function getSosCategories(suffix='Start') {
-    let categoryLabels = [`No ${suffix}`, `Possible ${suffix}`]
-        .concat(datasetProperties["sub_season_monitoring_ids"]);
-    let sizeCategories = Math.min(categoryLabels.length, sosClassColors.length);
-    let varCategoryPairs = zip(categoryLabels, sosClassColors);
-    
-    let _categories = {};
-    for (let i=0; i < varCategoryPairs.length; i++) {
-        let label = varCategoryPairs[i][0];
-        let color = varCategoryPairs[i][1];
-        if (i+1 === sizeCategories && sizeCategories < categoryLabels.length) {
-            label = `≥${label}`;
-        }
-        _categories[label] = {'color': color, 'function': (x) => x === label};
-    }
-    return _categories
-}
 
 let getPlaceMapStats = (place) => {
     return {
@@ -782,9 +714,12 @@ class d3Map {
 }
 
 function makeD3Map(containerElement) {
-    // Prepare categories
-    mapStatsCategories["Start of Season"] = getSosCategories(); 
-    mapStatsCategories["Forecast Start of Season"] = getSosCategories();
+    // each statistic's legend, once (see mapStatsCategories)
+    if (Object.keys(mapStatsCategories).length === 0) {
+        for (const [statId, legendId] of Object.entries(mapLegends.stat_legends)) {
+            mapStatsCategories[statId] = getMapLegend(legendId);
+        }
+    }
 
     const map = new d3Map(containerElement, mapJson, referenceMapJson,
         { map: mapBorders, reference: referenceMapBorders });

@@ -29,6 +29,8 @@ var datasetProperties = JSON.parse(dataset_properties_json);
 var parameters = JSON.parse(parameters_json);
 // The names shown for the report's ids (see getDisplayName())
 var displayNames = JSON.parse(display_names_json);
+// The map legends and each map statistic's (see getMapLegend())
+var mapLegends = JSON.parse(map_legends_json);
 var place_general_stats = readTable(reportData, "place_general_stats_csv", csvParse);
 var place_long_term_stats = readPlaceTables(reportData, "place_long_term_stats_csv_obj");
 var seasonal_current_totals = readTable(reportData, "seasonal_current_totals_csv", csvParseRows);
