@@ -514,12 +514,45 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
     let xNames = [...datasetProperties['year_ids']];
     xNames.push(datasetProperties['current_season_id']);
 
+    // Each bar's width as a share of its season's slot. billboard.js divides bar.width.ratio
+    // among the bar series shown, so the ratio follows how many are shown (see keepBarWidth())
+    // Known limitation: overlapped bars are placed from how many bar series are shown (at the
+    // tick's center minus width × (shown / 2 - 1)), so they're centered with all three shown and
+    // shift right by half a bar for each one hidden from the legend; the ratio can't change that.
+    // A fix: stacked bars (data.groups) of the accumulation to date and the forecast's increment
+    // (the total to the end of the forecast minus it, exported by Python, as calculations stay
+    // there), one slot per season whatever is hidden. Its tradeoff: the tooltip and the pink
+    // part's value show the increment instead of the total to the end of the forecast (unless
+    // formatted back), and hiding the accumulation to date drops the pink part to the axis
+    const BAR_SLOT_SHARE = 1.75 / 3;
+    // The bar series hidden from the legend, kept from billboard.js's onhidden and onshown, as
+    // the chart's own list of shown series is incomplete during a load
+    const hiddenBars = new Set();
+    // Keeps the bars' width when a series is hidden or shown from the legend
+    const keepBarWidth = (chart) => {
+        const barsShown = Object.keys(plotTypes)
+            .filter((id) => plotTypes[id] === 'bar' && !hiddenBars.has(id)).length;
+        // a redraw during a load breaks the chart (see BBPlot.update()): the load draws with it
+        chart.config('bar.width.ratio', BAR_SLOT_SHARE * Math.max(barsShown, 1), !plot.runningLoad);
+    };
     const customSettings = {
         bar: {
             overlap: true,
             padding: 0,
             width: {
-                ratio: 1.75,
+                // the three bar series below, all shown
+                ratio: BAR_SLOT_SHARE * 3,
+            },
+        },
+        // `this` is the chart; ids are the series shown or hidden
+        data: {
+            onshown(ids) {
+                ids.forEach((id) => hiddenBars.delete(id));
+                keepBarWidth(this);
+            },
+            onhidden(ids) {
+                ids.forEach((id) => hiddenBars.add(id));
+                keepBarWidth(this);
             },
         },
         // every season's bars in one slot: up to the end of the forecast (pink) behind, up to the
