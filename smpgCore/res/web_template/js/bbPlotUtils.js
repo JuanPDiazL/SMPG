@@ -168,7 +168,8 @@ const chartColors = {
     'Forecast': '#FF00FF',
     'Forecast Accumulation': '#FF00FF',
     'Seasonal Accumulation to Present': '#7EA9FA',
-    'Seasonal Accumulation to Forecast': '#2A7E41',
+    // the forecast's part of every season's bar, pink like the current season's (Current Forecast)
+    'Seasonal Accumulation to Forecast': '#FF00FF',
     
 
     '67 Pctl.': '#00FF00',

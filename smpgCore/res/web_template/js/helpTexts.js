@@ -178,8 +178,8 @@ season.</p>`,
         title: () => getDisplayName("Seasonal Accumulation Percentiles with Forecast"),
         html: () => helpPercentiles() + `<p><b>With Forecast</b>: each season has two bars, one in
 front of the other: its accumulation up to the current period, and behind it, the taller one up to
-the end of the forecast (${helpName("Seasonal Accumulation to Forecast")}, green;
-${helpName("Current Forecast")}, pink, for the current season). The lines, the percentiles and the
+the end of the forecast, in pink (${helpName("Seasonal Accumulation to Forecast")};
+${helpName("Current Forecast")} for the current season). The lines, the percentiles and the
 ${helpName("Forecast Pctl.", true)} are taken at the end of the forecast.</p>`,
     },
     "ensemble": {
