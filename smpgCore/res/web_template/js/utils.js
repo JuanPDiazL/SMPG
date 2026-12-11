@@ -709,7 +709,7 @@ function refreshRestoreWidgetMenu(menuContent) {
  * become the data's period unit ("Dekad", "dekad").
  * @param {string} id - The id, e.g. "Total up to Current Period Pct. of Avg.".
  * @param {Object} [options] - {short}: the short name (table rows), when the id has one.
- * @returns {string} The name; the id itself when it has none (e.g. a year, or older data).
+ * @returns {string} The name; the id itself when it has none (e.g. a year).
  */
 function getDisplayName(id, { short = false } = {}) {
     const entry = Object.prototype.hasOwnProperty.call(displayNames, id) ? displayNames[id] : null;

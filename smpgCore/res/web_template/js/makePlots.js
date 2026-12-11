@@ -162,7 +162,7 @@ function makeCurrentYearPlot(containerElement) {
         if (place_general_stats[index]['Start of Season of Avg. Raw'] !== null) {
             gridLines.push({
             value: place_general_stats[index]['Start of Season of Avg. Raw'],
-            text: getDisplayName('Median SOS of Climatology'),
+            text: getDisplayName('Start of Season of Avg.', { short: true }),
             position: "middle",
             class: "sos-marker avg-sos-marker"
             });
@@ -449,11 +449,11 @@ function makeAccumulationPercentilesPlot(containerElement) {
         'end_xs': [xNames.length - 1],
     };
     const xsDataRelation = {
-        'Current Accumulation to Present': 'end_xs',
+        'Current Season': 'end_xs',
     };
     const plotTypes = {
         'Seasonal Accumulation': 'bar',
-        'Current Accumulation to Present': 'bar',
+        'Current Season': 'bar',
         'Climatology Average': 'line',
         'D4: 3 Pctl.': 'line',
         'D3: 6 Pctl.': 'line',
@@ -466,7 +466,7 @@ function makeAccumulationPercentilesPlot(containerElement) {
         const xLength = seasonal_current_totals[index].length + ignoreCurrentSeason;
         return {
             'Seasonal Accumulation': seasonal_current_totals[index],
-            'Current Accumulation to Present': [place_general_stats[index]['Current Accumulation to Present']],
+            'Current Season': [place_general_stats[index]['Current Accumulation to Present']],
             'Climatology Average': extendScalar(place_general_stats[index]['Climatology Average at Current Dekad'], xLength),
             '67 Pctl.': extendScalar(place_general_stats[index]['Seasonal 67 Pctl.'], xLength),
             '33 Pctl.': extendScalar(place_general_stats[index]['Seasonal 33 Pctl.'], xLength),
@@ -524,8 +524,8 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
         },
         groups: [
             [
-                'Current Accumulation to Present',
-                'Current Accumulation to Forecast',
+                'Current Season',
+                'Current Forecast',
             ],
             [
                 'Seasonal Accumulation to Present',
@@ -539,14 +539,14 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
         'end_xs': [xNames.length - 1],
     };
     const xsDataRelation = {
-        'Current Accumulation to Present': 'end_xs',
-        'Current Accumulation to Forecast': 'end_xs',
+        'Current Season': 'end_xs',
+        'Current Forecast': 'end_xs',
     };
     const plotTypes = {
         'Seasonal Accumulation to Present': 'bar',
         'Seasonal Accumulation to Forecast': 'bar',
-        'Current Accumulation to Present': 'bar',
-        'Current Accumulation to Forecast': 'bar',
+        'Current Season': 'bar',
+        'Current Forecast': 'bar',
         'Climatology Average': 'line',
         'D4: 3 Pctl.': 'line',
         'D3: 6 Pctl.': 'line',
@@ -560,8 +560,8 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
         return {
             'Seasonal Accumulation to Forecast': seasonal_forecast_totals[index],
             'Seasonal Accumulation to Present': seasonal_current_totals[index],
-            'Current Accumulation to Forecast': [place_general_stats[index]['Current Accumulation to Forecast']],
-            'Current Accumulation to Present': [place_general_stats[index]['Current Accumulation to Present']],
+            'Current Forecast': [place_general_stats[index]['Current Accumulation to Forecast']],
+            'Current Season': [place_general_stats[index]['Current Accumulation to Present']],
             'Climatology Average': extendScalar(place_general_stats[index]['Climatology Average at Forecast'], xLength),
             '67 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 67 Pctl.'], xLength),
             '33 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 33 Pctl.'], xLength),

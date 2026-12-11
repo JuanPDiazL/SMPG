@@ -163,8 +163,8 @@ const chartColors = {
     'Seasonal Accumulation': '#78ADD2',
     'Current Season Accumulation': '#0000FF',
     'Current Season Accumulation with Forecast': '#0000FF',
-    'Current Accumulation to Present': '#0000FF',
-    'Current Accumulation to Forecast': '#FF00FF',
+    // the Percentiles charts' current season bars
+    'Current Forecast': '#FF00FF',
     'Forecast': '#FF00FF',
     'Forecast Accumulation': '#FF00FF',
     'Seasonal Accumulation to Present': '#7EA9FA',
