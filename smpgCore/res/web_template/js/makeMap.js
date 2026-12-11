@@ -587,7 +587,10 @@ class d3Map {
 
             if (datasetProperties['place_ids'].includes(String(d.properties[idField]))) {
                 const value = getPlaceMapStats(d.properties[idField])[statId];
-                category = categorizeValue(value, selectedBins);
+                // a number is classed by the whole number shown in the tables (toFixed(0)), the
+                // CSV files' and so the QGIS layers' (see report_tenths() in WebExporter.py), so a
+                // place has the same class on both maps
+                category = categorizeValue(typeof value === "number" ? Number(value.toFixed(0)) : value, selectedBins);
             }
             // check if there is any uncategorized polygon
             hasUncategorizedPolygons |= (category === "Uncategorized");

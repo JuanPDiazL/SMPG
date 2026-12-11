@@ -7,11 +7,17 @@ from qgis.core import (
 from ..pyqgis_utils import *
 from ..utils import Properties, display_name, build_map_legends, MAP_STAT_LEGENDS
 
+# How far inside a range an excluded bound moves for QGIS (see qgis_symbology()): far below the
+# values' precision, the CSV files' whole numbers
+QGIS_EXCLUDED_BOUND_OFFSET = 1e-6
+
 def qgis_symbology(legend: dict) -> dict:
     """
     Converts a map legend (see MAP_LEGENDS in utils.py) to the symbology apply_symbology() takes:
     a legend of values is categorized, one of ranges graduated, an open end as an infinite bound.
-    QGIS's ranges include both of their ends, the first one in order taking a value at a boundary.
+    QGIS's ranges include both of their ends, so a bound the legend excludes (by default the max,
+    see the classes' minIncluded/maxIncluded) moves inside its range by QGIS_EXCLUDED_BOUND_OFFSET:
+    a value at a boundary then takes the same class as on the web report's map, whatever the order.
 
     Args:
         legend (dict): The legend, {classes: [{label, color, value | min, max}]}.
@@ -24,10 +30,18 @@ def qgis_symbology(legend: dict) -> dict:
         return {'type': 'categorized', 'legend': {
             legend_class['label']: {'color': legend_class['color'], 'values': [legend_class['value']]}
             for legend_class in classes}}
-    return {'type': 'graduated', 'legend': {
-        legend_class['label']: {'color': legend_class['color'],
-                                'values': [legend_class.get('min', float('-inf')), legend_class.get('max', float('inf'))]}
-        for legend_class in classes}}
+    symbology = {'type': 'graduated', 'legend': {}}
+    for legend_class in classes:
+        min_included = legend_class.get('minIncluded', legend.get('minIncluded', True))
+        max_included = legend_class.get('maxIncluded', legend.get('maxIncluded', False))
+        lower = legend_class.get('min', float('-inf'))
+        upper = legend_class.get('max', float('inf'))
+        if not min_included:
+            lower += QGIS_EXCLUDED_BOUND_OFFSET
+        if not max_included:
+            upper -= QGIS_EXCLUDED_BOUND_OFFSET
+        symbology['legend'][legend_class['label']] = {'color': legend_class['color'], 'values': [lower, upper]}
+    return symbology
 
 def generate_layers_from_csv(map_layer: QgsVectorLayer, join_field: str, selected_stats: list[str], data_path_relation: dict, dataset_properties: Properties):
     """
