@@ -49,7 +49,7 @@ function getLegend(title, color, data, chartTypes = {}, points = {}) {
         return "";
     }
     // title is the series' id (its symbol above); the legend shows its name
-    return `<span style='padding:2px; font-size:10.5px;'><span class="mi mi-button" style="color:${color};">${chartType}</span> ${getDisplayName(title)}</span>`;
+    return `<span style='padding:2px; font-size:10.5px;'><span class="mi mi-button legend-icon" style="color:${color};">${chartType}</span> ${getDisplayName(title)}</span>`;
 }
 
 const globalBBChartDefaultOptions = {

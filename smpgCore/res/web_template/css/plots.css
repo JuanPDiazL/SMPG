@@ -99,6 +99,11 @@
 .bb-legend-item {
     display: inline-block;
 }
+/* A series' symbol in the legend (see getLegend()): centered on its name; on the baseline, the
+   icons sit higher than the text */
+.legend-icon {
+    vertical-align: middle;
+}
 
 .sos-marker text,
 .current-period-marker text {
