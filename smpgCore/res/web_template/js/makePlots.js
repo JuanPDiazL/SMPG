@@ -261,14 +261,12 @@ function makeEnsemblePlot(containerElement) {
         'scatter_xs': [xNames.length - 1, xNames.length - 1],
     };
     const xsDataRelation = {
-            'LTA±St. Dev.': 'scatter_xs',
             'E. LTA±St. Dev.': 'scatter_xs',
             '(33, 67) Pctl.': 'scatter_xs',
             'E. (33, 67) Pctl.': 'scatter_xs',
     };
     const plotTypes = {
             'LTA±20%': 'area-line-range',
-            'LTA±St. Dev.': 'scatter',
             'E. LTA±St. Dev.': 'scatter',
             '(33, 67) Pctl.': 'scatter',
             'E. (33, 67) Pctl.': 'scatter',
@@ -282,10 +280,6 @@ function makeEnsemblePlot(containerElement) {
             'Ensemble Med.': selected_seasons_long_term_stats[index]['Ensemble Med.'],
             'Current Season Accumulation': place_long_term_stats[index]['Current Season Accumulation']
             .slice(monitoringOffset),
-            'LTA±St. Dev.': [
-                seasonal_general_stats[index]['LTA'] + seasonal_general_stats[index]['St. Dev.'],
-                seasonal_general_stats[index]['LTA'] - seasonal_general_stats[index]['St. Dev.'],
-            ],
             'E. LTA±St. Dev.': [
                 selected_seasons_general_stats[index]['E. LTA'] + selected_seasons_general_stats[index]['St. Dev.'],
                 selected_seasons_general_stats[index]['E. LTA'] - selected_seasons_general_stats[index]['St. Dev.'],
@@ -351,7 +345,6 @@ function makeEnsembleWithForecastPlot(containerElement) {
     const xsDataRelation = {
         'Forecast Accumulation': 'forecast_xs',
         'E. LTA w. Forecast±St. Dev.': 'scatter_xs',
-        'LTA±St. Dev.': 'scatter_xs',
         'E. LTA±St. Dev.': 'scatter_xs',
         '(33, 67) Pctl.': 'scatter_xs',
         'E. w. Forecast (33, 67) Pctl.': 'scatter_xs',
@@ -359,7 +352,6 @@ function makeEnsembleWithForecastPlot(containerElement) {
     const plotTypes = {
         'E. LTA w. Forecast±St. Dev.': 'scatter',
         'LTA±20%': 'area-line-range',
-        'LTA±St. Dev.': 'scatter',
         'E. LTA±St. Dev.': 'scatter',
         '(33, 67) Pctl.': 'scatter',
         'E. w. Forecast (33, 67) Pctl.': 'scatter',
@@ -373,10 +365,6 @@ function makeEnsembleWithForecastPlot(containerElement) {
             'Ensemble Med. w. Forecast': selected_seasons_long_term_stats[index]['Ensemble Med. w. Forecast'],
             'Current Season Accumulation': place_long_term_stats[index]['Current Season Accumulation']
             .slice(monitoringOffset),
-            'LTA±St. Dev.': [
-                seasonal_general_stats[index]['LTA'] + seasonal_general_stats[index]['St. Dev.'],
-                seasonal_general_stats[index]['LTA'] - seasonal_general_stats[index]['St. Dev.'],
-            ],
             'E. LTA w. Forecast±St. Dev.': [
                 selected_seasons_general_stats[index]['E. LTA w. Forecast'] + selected_seasons_general_stats[index]['St. Dev.'],
                 selected_seasons_general_stats[index]['E. LTA w. Forecast'] - selected_seasons_general_stats[index]['St. Dev.'],

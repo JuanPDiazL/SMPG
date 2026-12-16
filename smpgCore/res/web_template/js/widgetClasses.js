@@ -5,9 +5,6 @@
 // BBPlot.raiseMarkers()) and of a marker's point (see BBPlot.getPointRadius())
 const BB_POINT_RADIUS = 2.5;
 const BB_MARKER_RADIUS = 5;
-// The size of a scatter series' point drawn as its icon (see BBPlot.raiseMarkers()): its dot
-// (fiber_manual_record, 16 of the icon's 24 units) as large as billboard.js's points
-const BB_POINT_ICON_SIZE = 7.5;
 // How long a chart's load can take before the next one runs anyway (see BBPlot.update()), in ms
 const BB_LOAD_TIMEOUT = 5000;
 // How long a chart's resize can take before the next load runs anyway (see BBPlot.resize()), in
@@ -418,7 +415,7 @@ class BBPlot {
         const scatterSeries = [...chart.node().querySelectorAll(".bb-chart-circles .bb-circles")]
             .map((source) => ({
                 source,
-                path: SERIES_ICON_PATHS[getSeriesIcon(d3.select(source).datum()?.id, this.chartTypes)] ?? null,
+                icon: SERIES_ICON_PATHS[getSeriesIcon(d3.select(source).datum()?.id, this.chartTypes)] ?? null,
                 points: [...source.querySelectorAll(".bb-circle")]
                     .filter((point) => point.style.visibility !== "hidden")
                     .map((point) => getPoint(point, BB_POINT_RADIUS)),
@@ -434,19 +431,18 @@ class BBPlot {
             .join("g")
                 .attr("class", "marker-series");
         groups.selectAll("circle")
-            .data((entry) => entry.path ? [] : entry.points)
+            .data((entry) => entry.icon ? [] : entry.points)
             .join("circle")
                 .attr("cx", (d) => d.cx)
                 .attr("cy", (d) => d.cy)
                 .attr("r", (d) => d.r)
                 .style("fill", (d) => d.color);
-        // the icon's 24 x 24 grid, centered on the point
-        const scale = BB_POINT_ICON_SIZE / 24;
+        // the icon's 24 x 24 grid, at its size, centered on the point
         groups.selectAll("path")
-            .data((entry) => entry.path ? entry.points.map((point) => ({ ...point, path: entry.path })) : [])
+            .data((entry) => entry.icon ? entry.points.map((point) => ({ ...point, icon: entry.icon })) : [])
             .join("path")
-                .attr("d", (d) => d.path)
-                .attr("transform", (d) => `translate(${d.cx - BB_POINT_ICON_SIZE / 2} ${d.cy - BB_POINT_ICON_SIZE / 2}) scale(${scale})`)
+                .attr("d", (d) => d.icon.path)
+                .attr("transform", (d) => `translate(${d.cx - d.icon.size / 2} ${d.cy - d.icon.size / 2}) scale(${d.icon.size / 24})`)
                 .style("fill", (d) => d.color);
         this.syncMarkerSeries();
         // billboard.js focuses and hides a series by changing its group (a line's, or a scatter

@@ -33,24 +33,34 @@ const CHART_TYPE_ICONS = {
     'area': 'area_chart',
 }
 
+// Series' own icons, in place of their chart type's (see getSeriesIcon()): the end-of-season
+// ranges, two dashes at the 33rd and 67th percentiles of the season totals
+const SERIES_ICONS = {
+    '(33, 67) Pctl.': 'remove',
+    'E. (33, 67) Pctl.': 'remove',
+    'E. w. Forecast (33, 67) Pctl.': 'remove',
+}
+
 /**
- * Returns a series' icon (a Material Icons name), by its chart type (see CHART_TYPE_ICONS): its
- * symbol in the legend (see getLegend()) and, for a scatter series, the shape of its points (see
- * SERIES_ICON_PATHS).
+ * Returns a series' icon (a Material Icons name): its own (see SERIES_ICONS), or its chart type's
+ * (see CHART_TYPE_ICONS). It's its symbol in the legend (see getLegend()) and, for a scatter
+ * series, the shape of its points (see SERIES_ICON_PATHS).
  * @param {string} id - The series' id.
  * @param {Object} chartTypes - The plot's series types, by id.
  * @returns {string} The icon's name.
  */
 function getSeriesIcon(id, chartTypes) {
-    return CHART_TYPE_ICONS[chartTypes[id]] ?? 'show_chart';
+    return SERIES_ICONS[id] ?? CHART_TYPE_ICONS[chartTypes[id]] ?? 'show_chart';
 }
 
-// The icons drawn as points (see getSeriesIcon() and BBPlot.raiseMarkers()), as SVG paths on the
-// icons' 24 x 24 grid: the chart draws the shape the legend shows. A chart's SVG can't use the
+// The icons drawn as points (see getSeriesIcon() and BBPlot.raiseMarkers()): an SVG path on the
+// icons' 24 x 24 grid, drawn as a square of size px (the dot as large as billboard.js's points,
+// 16 of the 24 units; the dash 14 x 2 px): the chart draws the shape the legend shows. A chart's SVG can't use the
 // icon font: html2canvas draws it as an image, without the page's fonts, so icon text would
 // export as its name
 const SERIES_ICON_PATHS = {
-    'fiber_manual_record': 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z',
+    'fiber_manual_record': { path: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z', size: 7.5 },
+    'remove': { path: 'M19 13H5v-2h14v2z', size: 24 },
 }
 
 function getLegend(title, color, data, chartTypes = {}, points = {}) {
@@ -190,12 +200,12 @@ const chartColors = {
     'D4: 3 Pctl.': '#730000',
 
     'LTA±St. Dev.': '#008000',
-    '(33, 67) Pctl.': '#000000',
+    // the normal range in the LTA's red, the scenarios' range in the Ens. line's black
+    '(33, 67) Pctl.': '#FF0000',
     'E. LTA±St. Dev.': '#FFA500',
     'E. LTA w. Forecast±St. Dev.': '#FFA500',
-    // purple, not the current season's blue, which the same chart uses
-    'E. (33, 67) Pctl.': '#8E24AA',
-    'E. w. Forecast (33, 67) Pctl.': '#8E24AA',
+    'E. (33, 67) Pctl.': '#000000',
+    'E. w. Forecast (33, 67) Pctl.': '#000000',
 }
 
 // The tables' Sel. Yrs. values and header: dark red, as a table can't show the line's dashes

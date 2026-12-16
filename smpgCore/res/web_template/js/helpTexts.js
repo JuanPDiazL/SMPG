@@ -39,10 +39,11 @@ of year <i>y</i> from the next period to the end of the season.</p>
 <li>${helpName("Ensemble Med.")} (black, dashed): the median of the scenarios.</li>
 <li>${helpName("Current Season Accumulation")} (blue): the rainfall added up so far this season.</li>
 <li>${helpName("LTA")} (red) and ${helpName("LTA±20%")} (band): the climatology average.</li>
-<li>Dots at the end of the season. Climatology: ${helpName("LTA±St. Dev.")} (green) and the 33rd
-and 67th percentiles, ${helpName("(33, 67) Pctl.")} (black), which bound the normal range. Ensemble:
-${helpName("E. LTA±St. Dev.")} (orange), the scenarios' average ± the selected years' standard
-deviation, and ${helpName("E. (33, 67) Pctl.")} (purple), the percentiles of the scenarios.</li>
+<li>At the end of the season. Climatology: ${helpName("(33, 67) Pctl.")} (red dashes), the 33rd
+and 67th percentiles of the climatology years' season totals, which bound the normal range.
+Ensemble: ${helpName("E. (33, 67) Pctl.")} (black dashes), the 33rd and 67th percentiles of the
+scenarios, and ${helpName("E. LTA±St. Dev.")} (orange dots), the scenarios' average ± the selected
+years' standard deviation.</li>
 </ul>
 <p><b>Tables.</b> ${helpName("Sel. Yrs.")} builds the scenarios with the selected years;
 ${helpName("Clim.")} with all the climatology years. Each column compares with its own average, but
@@ -149,9 +150,9 @@ accumulation of the climatology years.</li>
 years.</li>
 <li>Thin lines: the accumulation of each selected year. Click one to make its year the year in
 view.</li>
-<li>Dots at the end of the season: ${helpName("LTA±St. Dev.")} (green) and ${helpName("(33, 67) Pctl.")}
-(black), from the climatology years' season totals; the percentiles are the limits of the normal
-range.</li>
+<li>At the end of the season, from the climatology years' season totals: ${helpName("(33, 67) Pctl.")}
+(red dashes), the 33rd and 67th percentiles, which bound the normal range, and
+${helpName("LTA±St. Dev.")} (green dots).</li>
 <li>Dashed vertical line: the current period, the last one with observed data.</li>
 </ul>
 <p><b>Tables.</b> Click an underlined value to show or hide its dot on the chart.</p>
