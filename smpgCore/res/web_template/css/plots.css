@@ -74,6 +74,14 @@
     stroke: #fff;
     stroke-width: 2px;
 }
+/* A scatter series' point drawn as its icon (see BBPlot.raiseMarkers()): the same white outline,
+   around the shape (under its fill) and as wide at any icon size */
+.marker-points path {
+    stroke: #fff;
+    stroke-width: 2px;
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
+}
 /* As billboard.js's defocused series (.bb-target.bb-defocused), for the copied markers */
 .marker-points .marker-series.bb-defocused {
     opacity: .3 !important;

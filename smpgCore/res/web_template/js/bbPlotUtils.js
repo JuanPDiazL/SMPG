@@ -25,25 +25,36 @@ function ascendingArray(n, offset=0) {
     }
     return arr;
 }
+// Each chart type's icon (a Material Icons name), see getSeriesIcon(); a line's is the default
+const CHART_TYPE_ICONS = {
+    'scatter': 'fiber_manual_record',
+    'area-line-range': 'area_chart',
+    'bar': 'bar_chart',
+    'area': 'area_chart',
+}
+
+/**
+ * Returns a series' icon (a Material Icons name), by its chart type (see CHART_TYPE_ICONS): its
+ * symbol in the legend (see getLegend()) and, for a scatter series, the shape of its points (see
+ * SERIES_ICON_PATHS).
+ * @param {string} id - The series' id.
+ * @param {Object} chartTypes - The plot's series types, by id.
+ * @returns {string} The icon's name.
+ */
+function getSeriesIcon(id, chartTypes) {
+    return CHART_TYPE_ICONS[chartTypes[id]] ?? 'show_chart';
+}
+
+// The icons drawn as points (see getSeriesIcon() and BBPlot.raiseMarkers()), as SVG paths on the
+// icons' 24 x 24 grid: the chart draws the shape the legend shows. A chart's SVG can't use the
+// icon font: html2canvas draws it as an image, without the page's fonts, so icon text would
+// export as its name
+const SERIES_ICON_PATHS = {
+    'fiber_manual_record': 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z',
+}
+
 function getLegend(title, color, data, chartTypes = {}, points = {}) {
-    let chartType = '';
-    switch (chartTypes[title]) {
-        case 'scatter':
-            chartType = 'fiber_manual_record'
-            break;
-        case 'area-line-range':
-            chartType = 'area_chart'
-            break;
-        case 'bar':
-            chartType = 'bar_chart'
-            break;
-        case 'area':
-            chartType = 'area_chart'
-            break;
-        default:
-            chartType = 'show_chart';
-            break;
-    }
+    const chartType = getSeriesIcon(title, chartTypes);
     if (datasetProperties.selected_years.length > 10 
         && datasetProperties.selected_years.includes(title)) {
         return "";

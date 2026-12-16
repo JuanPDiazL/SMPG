@@ -1,10 +1,13 @@
 ﻿// This file contains the classes and code to construct the widgets that
 // contain the plots, maps, and other type of data
 
-// The radius of the scatter series' points (billboard.js's default) and of a marker's point (see
-// BBPlot.getPointRadius())
+// The radius of a scatter series' point drawn as a circle (billboard.js's default, see
+// BBPlot.raiseMarkers()) and of a marker's point (see BBPlot.getPointRadius())
 const BB_POINT_RADIUS = 2.5;
 const BB_MARKER_RADIUS = 5;
+// The size of a scatter series' point drawn as its icon (see BBPlot.raiseMarkers()): its dot
+// (fiber_manual_record, 16 of the icon's 24 units) as large as billboard.js's points
+const BB_POINT_ICON_SIZE = 7.5;
 // How long a chart's load can take before the next one runs anyway (see BBPlot.update()), in ms
 const BB_LOAD_TIMEOUT = 5000;
 // How long a chart's resize can take before the next load runs anyway (see BBPlot.resize()), in
@@ -67,7 +70,8 @@ class BBPlot {
                 },
             },
             // Only the markers' points are drawn on lines (the others have no radius), with their
-            // values and unit as labels; billboard.js reads both on every redraw (see toggleMarker())
+            // values and unit as labels; billboard.js reads both on every redraw (see toggleMarker()).
+            // The scatter series' points are drawn as their icons (see raiseMarkers())
             point: {
                 r: (d) => this.getPointRadius(d),
             },
@@ -394,44 +398,69 @@ class BBPlot {
      * after it), and the grid lines after the chart. The points are drawn again in a layer of their
      * own, over the originals (billboard.js keeps those: moving them would break its updates); that
      * layer and the labels' layer go right after the grid lines, under the axes, clipped like the
-     * chart. The copies are grouped by series, and each group follows its line's focus and hiding
-     * (see syncMarkerSeries()).
+     * chart. The scatter series' points are drawn in that layer too, as their legend icons' shapes
+     * (see getSeriesIcon() and SERIES_ICON_PATHS; billboard.js's own have no radius, see
+     * getPointRadius()), or as circles for an icon without a shape. The copies are grouped by
+     * series, and each group follows its series' focus and hiding (see syncMarkerSeries()).
      */
     raiseMarkers() {
         const chart = d3.select(this.allContainer.node()).select(".bb-chart");
         if (chart.empty()) { return; }
-        const series = [...chart.node().querySelectorAll(".bb-chart-lines .bb-chart-line")]
-            .map((line) => ({
-                line,
-                points: [...line.querySelectorAll(".bb-circle")]
+        const getPoint = (point, r) => ({ cx: point.getAttribute("cx"), cy: point.getAttribute("cy"), color: point.style.fill, r });
+        const lineSeries = [...chart.node().querySelectorAll(".bb-chart-lines .bb-chart-line")]
+            .map((source) => ({
+                source,
+                points: [...source.querySelectorAll(".bb-circle")]
                     .filter((point) => +point.getAttribute("r") > 0)
-                    .map((point) => ({ cx: point.getAttribute("cx"), cy: point.getAttribute("cy"), color: point.style.fill })),
-            }))
-            .filter((entry) => entry.points.length > 0);
+                    .map((point) => getPoint(point, BB_MARKER_RADIUS)),
+            }));
+        // a scatter series' group of points has the series as its data; a null value's point is hidden
+        const scatterSeries = [...chart.node().querySelectorAll(".bb-chart-circles .bb-circles")]
+            .map((source) => ({
+                source,
+                path: SERIES_ICON_PATHS[getSeriesIcon(d3.select(source).datum()?.id, this.chartTypes)] ?? null,
+                points: [...source.querySelectorAll(".bb-circle")]
+                    .filter((point) => point.style.visibility !== "hidden")
+                    .map((point) => getPoint(point, BB_POINT_RADIUS)),
+            }));
+        const series = [...scatterSeries, ...lineSeries].filter((entry) => entry.points.length > 0);
         const main = d3.select(chart.node().parentNode);
         let layer = main.select(".marker-points");
         if (layer.empty()) {
             layer = main.append("g").attr("class", "marker-points");
         }
-        layer.selectAll("g")
+        const groups = layer.selectAll("g")
             .data(series)
             .join("g")
-                .attr("class", "marker-series")
-            .selectAll("circle")
-            .data((entry) => entry.points)
+                .attr("class", "marker-series");
+        groups.selectAll("circle")
+            .data((entry) => entry.path ? [] : entry.points)
             .join("circle")
                 .attr("cx", (d) => d.cx)
                 .attr("cy", (d) => d.cy)
-                .attr("r", BB_MARKER_RADIUS)
+                .attr("r", (d) => d.r)
+                .style("fill", (d) => d.color);
+        // the icon's 24 x 24 grid, centered on the point
+        const scale = BB_POINT_ICON_SIZE / 24;
+        groups.selectAll("path")
+            .data((entry) => entry.path ? entry.points.map((point) => ({ ...point, path: entry.path })) : [])
+            .join("path")
+                .attr("d", (d) => d.path)
+                .attr("transform", (d) => `translate(${d.cx - BB_POINT_ICON_SIZE / 2} ${d.cy - BB_POINT_ICON_SIZE / 2}) scale(${scale})`)
                 .style("fill", (d) => d.color);
         this.syncMarkerSeries();
-        // billboard.js focuses and hides a series by changing its line's group, without a redraw
-        const lines = chart.select(".bb-chart-lines").node();
-        if (lines && this.observedLines !== lines) {
+        // billboard.js focuses and hides a series by changing its group (a line's, or a scatter
+        // series' group of points), without a redraw
+        const sources = [".bb-chart-lines", ".bb-chart-circles"]
+            .map((selector) => chart.select(selector).node())
+            .filter(Boolean);
+        if (sources.length !== this.observedSources?.length || sources.some((node, i) => node !== this.observedSources[i])) {
             this.markerSeriesObserver?.disconnect();
             this.markerSeriesObserver = new MutationObserver(() => this.syncMarkerSeries());
-            this.markerSeriesObserver.observe(lines, { subtree: true, attributes: true, attributeFilter: ["class", "style"] });
-            this.observedLines = lines;
+            for (const node of sources) {
+                this.markerSeriesObserver.observe(node, { subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+            }
+            this.observedSources = sources;
         }
         const texts = main.select(".bb-chart-texts");
         let previous = main.select(".bb-grid-lines").node() ?? chart.node();
@@ -445,15 +474,16 @@ class BBPlot {
     }
 
     /**
-     * Gives each series' copied markers (see raiseMarkers()) its line's focus (billboard.js's
-     * bb-focused and bb-defocused classes) and hiding (its inline opacity and display).
+     * Gives each series' copied points (see raiseMarkers()) its series' focus (billboard.js's
+     * bb-focused and bb-defocused classes) and hiding (its inline opacity and display), from its
+     * line's group or its scatter group of points.
      */
     syncMarkerSeries() {
         d3.select(this.allContainer.node()).selectAll(".marker-points .marker-series")
-            .classed("bb-focused", (entry) => entry.line.classList.contains("bb-focused"))
-            .classed("bb-defocused", (entry) => entry.line.classList.contains("bb-defocused"))
-            .style("opacity", (entry) => entry.line.style.opacity || null)
-            .style("display", (entry) => entry.line.style.display || null);
+            .classed("bb-focused", (entry) => entry.source.classList.contains("bb-focused"))
+            .classed("bb-defocused", (entry) => entry.source.classList.contains("bb-defocused"))
+            .style("opacity", (entry) => entry.source.style.opacity || null)
+            .style("display", (entry) => entry.source.style.display || null);
     }
 
     /**
@@ -548,13 +578,13 @@ class BBPlot {
     }
 
     /**
-     * Returns a point's radius: the scatter series' points keep billboard.js's size, a marker's
-     * point is larger, and the other line points have none (they aren't shown).
+     * Returns a point's radius in billboard.js: a marker's point is shown, and the other points
+     * have none: the line points aren't shown, and the scatter series' points are drawn as their
+     * icons (see raiseMarkers()).
      * @param {Object} d - The point, {id, index, value, x}.
      * @returns {number}
      */
     getPointRadius(d) {
-        if (this.chartTypes[d.id] === "scatter") { return BB_POINT_RADIUS; }
         return this.isMarkerAt(d.id, d.index) ? BB_MARKER_RADIUS : 0;
     }
 
