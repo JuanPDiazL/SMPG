@@ -145,7 +145,7 @@ season.</li>
 season.</li>
 <li>${helpName("LTA")} (red line) and ${helpName("LTA±20%")} (shaded band): the average
 accumulation of the climatology years.</li>
-<li>${helpName("LTA (Sel. Yrs.)")} (dark red line): the average accumulation of the selected
+<li>${helpName("LTA (Sel. Yrs.)")} (red dashed line): the average accumulation of the selected
 years.</li>
 <li>Thin lines: the accumulation of each selected year. Click one to make its year the year in
 view.</li>

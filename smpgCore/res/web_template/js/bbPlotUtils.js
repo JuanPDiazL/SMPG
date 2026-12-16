@@ -154,7 +154,8 @@ const globalBBChartDefaultOptions = {
 };
 const chartColors = {
     'LTA': '#FF0000',
-    'LTA (Sel. Yrs.)': '#A00000',
+    // the LTA's red; told apart from it by its dashes (see chartClasses)
+    'LTA (Sel. Yrs.)': '#FF0000',
     'LTA±20%': '#00AFE5',
     'Climatology Average': '#FF0000',
     'Ensemble Med.': '#000000',
@@ -186,15 +187,19 @@ const chartColors = {
     'E. w. Forecast (33, 67) Pctl.': '#8E24AA',
 }
 
+// The tables' Sel. Yrs. values and header: dark red, as a table can't show the line's dashes
+const SEL_YRS_TABLE_COLOR = '#A00000';
+
 // Table cells' colors (see Table.update()), by row id (the statistic the row shows): one color
 // for the row's values, or colors by column header; a column header ("Sel. Yrs.") takes its own
-// entry. They're the matching chart series' colors, so a value has its line's color
+// entry. They're the matching chart series' colors, so a value has its line's color (the
+// Sel. Yrs. ones excepted, see SEL_YRS_TABLE_COLOR)
 const tableColors = {
-    'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'],
+    'Sel. Yrs.': SEL_YRS_TABLE_COLOR,
     'Clim.': chartColors['LTA'],
-    'LTA': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
-    'LTA up to Current Period': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
-    'Total up to Current Period Pct. of Avg.': { 'Sel. Yrs.': chartColors['LTA (Sel. Yrs.)'], 'Clim.': chartColors['LTA'] },
+    'LTA': { 'Sel. Yrs.': SEL_YRS_TABLE_COLOR, 'Clim.': chartColors['LTA'] },
+    'LTA up to Current Period': { 'Sel. Yrs.': SEL_YRS_TABLE_COLOR, 'Clim.': chartColors['LTA'] },
+    'Total up to Current Period Pct. of Avg.': { 'Sel. Yrs.': SEL_YRS_TABLE_COLOR, 'Clim.': chartColors['LTA'] },
     'Current Accumulation to Present': chartColors['Current Season Accumulation'],
     'Current Accumulation to Forecast': chartColors['Forecast Accumulation'],
     'Start of Season': chartColors['Current Season'],
@@ -273,7 +278,7 @@ function getTableCellAction(actions, row, column, headerRow) {
 // group (see BBPlot.update())
 const chartClasses = {
     'LTA': ['line-thick'],
-    'LTA (Sel. Yrs.)': ['line-thick'],
+    'LTA (Sel. Yrs.)': ['line-sel-yrs'],
     'Climatology Average': ['line-thick'],
     'Ensemble Med.': ['line-thick', 'line-dashed'],
     'Ensemble Med. w. Forecast': ['line-thick', 'line-dashed'],

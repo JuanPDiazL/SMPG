@@ -168,6 +168,13 @@
     stroke-dasharray: 10 2;
 }
 
+/* The selected years' average: in the LTA's red, dashed and thinner than the LTA, and drawn over
+   it, so the dashes show where the two lines meet */
+.bb-target-line-sel-yrs .bb-line {
+    stroke-width: 2.5px !important;
+    stroke-dasharray: 8 4;
+}
+
 /* The year in view, in every chart (see BBPlot.getSeriesClasses()) */
 .bb-target-year-in-view .bb-line {
     stroke-width: 3px !important;
