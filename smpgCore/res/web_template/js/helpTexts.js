@@ -63,6 +63,15 @@ included). ${helpName("Probability Above Normal", true)}: at or above the 67th.<
 <p>Each scenario has the same weight: with <i>n</i> years, the probabilities move in steps of
 100 ÷ <i>n</i> % (about 14 % with 7 selected years).</p>`;
 
+// The Percentiles help's drought table: each line (its id), its U.S. Drought Monitor category and
+// the percentiles of a season in it
+const HELP_DROUGHT_ROWS = [
+    ["D1: 21 Pctl.", "Moderate drought", "11 to 20"],
+    ["D2: 11 Pctl.", "Severe drought", "6 to 10"],
+    ["D3: 6 Pctl.", "Extreme drought", "3 to 5"],
+    ["D4: 3 Pctl.", "Exceptional drought", "0 to 2"],
+];
+
 const helpPercentiles = () => `<p><b>What it shows.</b> The current season's accumulation up to the
 current period, ranked among all past seasons in the data.</p>
 <ul>
@@ -73,11 +82,21 @@ view.</li>
 periods.</li>
 <li>${helpName("67 Pctl.")} and ${helpName("33 Pctl.")}: the upper and lower limits of the normal
 range.</li>
-<li><b>D1</b> to <b>D4</b>: drought thresholds at the 21st, 11th, 6th and 3rd percentiles.</li>
+<li><b>D1</b> to <b>D4</b>: drought categories (see below).</li>
 </ul>
 <p><b>Percentile</b> = the share of past seasons with less rainfall by the same period (ties count
 half): low percentiles are dry seasons, high ones wet. Every past season in the rainfall file
-counts, not only the climatology years.</p>`;
+counts, not only the climatology years.</p>
+<p><b>Drought categories D1 to D4.</b> They follow the U.S. Drought Monitor. Each line marks the
+upper limit of its category, so a season below the line is in that category or a worse one.</p>
+<table class="w3-table report-dialog-table">
+<tr><th>Line</th><th>Category</th><th>Percentiles</th></tr>
+${HELP_DROUGHT_ROWS.map(([id, category, percentiles]) =>
+    `<tr><td>${getDisplayName(id)}</td><td>${category}</td><td>${percentiles}</td></tr>`).join("\n")}
+</table>
+<p>For example, a current season below the ${getDisplayName("D2: 11 Pctl.")} line is among the
+driest 10 % of past seasons by this period. These categories use rainfall only; they do not declare
+a drought, which the U.S. Drought Monitor does by combining many indicators.</p>`;
 
 // Shared by the Rich Text cards: editing their text
 const HELP_RICH_TEXT_EDIT = `<p>In the report's edit mode, the card's edit button opens the
