@@ -221,6 +221,8 @@ var sidebarElements = makeSelectionMenu(datasetProperties['place_ids']); //init 
 window.addEventListener("hashchange", handleNavigation); // update everything when the url changes
 window.addEventListener("resize", handleResize);
 grid.on("resize resizestop", handleResize);
+grid.on("dragstart resizestart", () => BODY.classList.add(WIDGET_MOVING_CLASS));
+grid.on("dragstop resizestop", () => BODY.classList.remove(WIDGET_MOVING_CLASS));
 
 navigateTo({"place": getHashParamsObject()['place'] || defaultPlaceKey});
 window.dispatchEvent(new HashChangeEvent('hashchange',

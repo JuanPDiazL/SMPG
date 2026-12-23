@@ -311,6 +311,11 @@ body.widget-maximized-shown #contentBody {
     z-index: 2;
 }
 
+/* A frame (Rich Text editor) would keep the mouse from the grid while a widget is moved or resized */
+body.widget-moving iframe {
+    pointer-events: none;
+}
+
 /* Hide non-edit button when editing*/
 .grid-stack-item:not(.ui-draggable-disabled) .card-button-group .card-button:not(.card-edit-button) {
     display: none;
