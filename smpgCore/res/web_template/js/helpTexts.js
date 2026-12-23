@@ -79,7 +79,7 @@ current period, ranked among all past seasons in the data.</p>
 <ul>
 <li>One bar per past season (light blue): its rainfall from the start of the monitoring season up to
 the same period. The last bar (blue) is the current season. Click a bar to make its year the year in
-view.</li>
+view: its bar then has a dot of the year's color on top.</li>
 <li>${helpName("Climatology Average")} (red line): the average of the climatology years for the same
 periods.</li>
 <li>${helpName("67 Pctl.")} and ${helpName("33 Pctl.")}: the upper and lower limits of the normal

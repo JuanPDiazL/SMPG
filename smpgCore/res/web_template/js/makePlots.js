@@ -423,6 +423,23 @@ function makeEnsembleWithForecastCard(containerElement) {
 
 ///////////////////////////////////////////////////////////////////////////////
 
+// The year in view on the Percentiles charts: every year can be a scatter series (a dot drawn in
+// its color, see BBPlot.raiseMarkers()), so the bars' widths don't change
+const yearInViewMarkTypes = () =>
+    Object.fromEntries(datasetProperties['year_ids'].map((year) => [year, 'scatter']));
+
+/**
+ * Returns the year in view's dot on a Percentiles chart: a series named after the year, empty
+ * except at its season, at its bar's value; none without a year in view.
+ * @param {Array<number>} seasonValues - The past seasons' bars, in the order of the years.
+ * @returns {Object} {year: values}, or {}.
+ */
+function yearInViewMark(seasonValues) {
+    const position = yearInView ? datasetProperties['year_ids'].indexOf(yearInView) : -1;
+    if (position < 0) { return {}; }
+    return { [yearInView]: seasonValues.map((value, i) => i === position ? value : null) };
+}
+
 function makeAccumulationPercentilesPlot(containerElement) {
     let xNames = [...datasetProperties['year_ids']];
     // without a current season the bars are the past seasons' totals only
@@ -442,6 +459,8 @@ function makeAccumulationPercentilesPlot(containerElement) {
     const plotTypes = {
         'Seasonal Accumulation': 'bar',
         'Current Season': 'bar',
+        // the year in view: a dot on its bar (see yearInViewMark())
+        ...yearInViewMarkTypes(),
         'Climatology Average': 'line',
         'D4: 3 Pctl.': 'line',
         'D3: 6 Pctl.': 'line',
@@ -462,6 +481,7 @@ function makeAccumulationPercentilesPlot(containerElement) {
             'D2: 11 Pctl.': extendScalar(place_general_stats[index]['Seasonal 11 Pctl.'], xLength),
             'D3: 6 Pctl.': extendScalar(place_general_stats[index]['Seasonal 6 Pctl.'], xLength),
             'D4: 3 Pctl.': extendScalar(place_general_stats[index]['Seasonal 3 Pctl.'], xLength),
+            ...yearInViewMark(seasonal_current_totals[index]),
         }
     };
     const plot = new BBPlot(containerElement, getAccumulationsCurrentPlotData, xNames, 
@@ -563,6 +583,8 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
         'Seasonal Accumulation to Present': 'bar',
         'Seasonal Accumulation to Forecast': 'bar',
         'Current Season': 'bar',
+        // the year in view: a dot on its bar (see yearInViewMark())
+        ...yearInViewMarkTypes(),
         'Climatology Average': 'line',
         'D4: 3 Pctl.': 'line',
         'D3: 6 Pctl.': 'line',
@@ -588,6 +610,8 @@ function makeForecastAccumulationPercentilesPlot(containerElement) {
             'D2: 11 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 11 Pctl.'], xLength),
             'D3: 6 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 6 Pctl.'], xLength),
             'D4: 3 Pctl.': extendScalar(place_general_stats[index]['Seasonal Forecast 3 Pctl.'], xLength),
+            // on the total to the end of the forecast, where this chart compares the seasons
+            ...yearInViewMark(seasonal_forecast_totals[index]),
         }
     };
     const plot = new BBPlot(containerElement, getForecastAccumulationsCurrentPlotData, xNames, 
