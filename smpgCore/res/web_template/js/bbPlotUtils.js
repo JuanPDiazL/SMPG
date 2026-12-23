@@ -309,9 +309,11 @@ const chartClasses = {
     'Forecast Accumulation': ['line-thick'],
 }
 
-// billboard.js's colors from billboard_modern.min.css
+// The years' colors: billboard.js's (billboard_modern.min.css), with a teal and a brown in place of
+// its red and rose: red is the climatology's (LTA, normal range, drought lines), so a year, the
+// year in view too, isn't taken for it
 const BILLBOARD_DEFAULT_COLORS = [
-    "#7ea9fa", "#ffcd1e", "#d33043", "#41c464", "#c86b74",
+    "#7ea9fa", "#ffcd1e", "#00a3a3", "#41c464", "#8d6e63",
     "#006bc2", "#2a7e41", "#f27c00", "#c159ff", "#bed017"
 ];
 const plotColorCache = new Map();
