@@ -51,7 +51,7 @@ from qgis.core import (
 )
 
 from .map_settings_dialog import MapSettingsDialog
-from .year_selection_dialog import YearSelectionDialog
+from .selection_dialog import SelectionDialog
 from .progress_dialog import ProgressDialog
 from .rainy_season_detection_dialog import RainySeasonDetectionDialog
 
@@ -60,6 +60,7 @@ from .smpgCore.structures import Dataset
 from .smpgCore.utils import (
     Parameters, Properties, define_seasonal_dict, parse_timestamps, 
     get_properties_validated_year_list, get_default_parameters_from_properties, map_stats,
+    startswith_substring,
     )
 from .smpgCore.pyqgis_utils import (
     get_fields, get_polygon_field_data, load_layer_file, validate_layer
@@ -168,11 +169,13 @@ Github Project Page: {self.metadata["homepage"]}
         self.task_manager = QgsTaskManager(self) 
 
         # child dialogs
-        self.year_selection_dialog = YearSelectionDialog(self)
-        # the places to run: the same checklist, its items the places' ids (see update_places_list())
-        self.place_selection_dialog = YearSelectionDialog(
-            self, title='Place Selection', columns=3,
-            is_selected=lambda selected, place: place in selected)
+        # a year is selected when a selected year starts with its first 4 characters (so "1990"
+        # matches "1990-1991" when the seasons cross years)
+        self.year_selection_dialog = SelectionDialog(
+            self, title='Year Selection', columns=10,
+            is_selected=lambda selected, year: startswith_substring(selected, year[:4]))
+        # the places to run, by their ids (see update_places_list())
+        self.place_selection_dialog = SelectionDialog(self, title='Place Selection', columns=3)
         self.progress_dialog = ProgressDialog(self)
         self.map_settings_dialog = MapSettingsDialog(self)
         self.rainy_season_detection_dialog = RainySeasonDetectionDialog(self)
@@ -226,11 +229,11 @@ Github Project Page: {self.metadata["homepage"]}
         """Get parameters from widgets and return them as a dictionary."""
         selected_years = None
         if self.customYearsRadioButton.isChecked():
-            selected_years = self.year_selection_dialog.selected_years
+            selected_years = self.year_selection_dialog.selected_items
         else:
             selected_years = self.similarYearsComboBox.currentText()
         # every place ticked runs every place, so the parameters keep no list
-        selected_places = None if self.place_selection_dialog.select_all_state else self.place_selection_dialog.selected_years
+        selected_places = None if self.place_selection_dialog.select_all_state else self.place_selection_dialog.selected_items
 
         return {
             "climatology_start": self.climatologyStartComboBox.currentText(),
@@ -319,8 +322,8 @@ Github Project Page: {self.metadata["homepage"]}
             self.customYearsRadioButton.setChecked(True)
             self.selectYearsButton.setEnabled(True)
             self.similarYearsComboBox.setEnabled(False)
-        self.year_selection_dialog.updateYearsList(year_ids)
-        self.year_selection_dialog.selected_years = parameters.selected_years
+        self.year_selection_dialog.updateItemsList(year_ids)
+        self.year_selection_dialog.selected_items = parameters.selected_years
         self.year_selection_dialog.update_selection()
         self.year_selection_dialog.accept()
         # for similar years
@@ -362,7 +365,7 @@ Github Project Page: {self.metadata["homepage"]}
         if parameters.target_id_field in get_fields(self.selected_layer):
             self.targetFieldComboBox.setCurrentText(parameters.target_id_field)
         # the saved places still in the list are ticked, the others are dropped
-        self.place_selection_dialog.selected_years = parameters.selected_places
+        self.place_selection_dialog.selected_items = parameters.selected_places
         self.update_places_list()
         self.selectPlacesButton.setEnabled(True)
 
@@ -412,7 +415,7 @@ Github Project Page: {self.metadata["homepage"]}
             }
         )
         self.update_fields(default_parameters)
-        self.year_selection_dialog.selected_years = self.dataset_properties.year_ids
+        self.year_selection_dialog.selected_items = self.dataset_properties.year_ids
         print(self.update_dialog_info(self.dataset_properties))
 
     def process_btn_event(self):
@@ -466,7 +469,7 @@ Github Project Page: {self.metadata["homepage"]}
 
         if ignore_current_season:
             # the selected years are the only scenarios of the season
-            selected_years_count = len(self.year_selection_dialog.selected_years or [])
+            selected_years_count = len(self.year_selection_dialog.selected_items or [])
             min_selected_years = 5
             if selected_years_count == 0:
                 QMessageBox.critical(self, "Error", 
@@ -483,7 +486,7 @@ Github Project Page: {self.metadata["homepage"]}
                                     QMessageBox.Yes, QMessageBox.No)
                 if few_years_dg == QMessageBox.No: return
         
-        if not self.place_selection_dialog.select_all_state and not self.place_selection_dialog.selected_years:
+        if not self.place_selection_dialog.select_all_state and not self.place_selection_dialog.selected_items:
             QMessageBox.critical(self, "Error", 
                                  'At least one place must be selected.', 
                                  QMessageBox.Ok)
@@ -747,9 +750,9 @@ Current {dataset_properties.period_unit_id}: {sub_season_ids[dataset_properties.
             # ids as text, as a target field can hold numbers
             layer_places = {str(value) for value in get_polygon_field_data(self.selected_layer, field).values()}
             places = [place for place in places if place in layer_places]
-        selected = self.place_selection_dialog.selected_years
-        self.place_selection_dialog.updateYearsList(places)
-        self.place_selection_dialog.selected_years = selected
+        selected = self.place_selection_dialog.selected_items
+        self.place_selection_dialog.updateItemsList(places)
+        self.place_selection_dialog.selected_items = selected
         self.place_selection_dialog.update_selection()
         self.place_selection_dialog.accept()
 
