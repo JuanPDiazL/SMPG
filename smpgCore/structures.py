@@ -39,6 +39,9 @@ class Dataset:
             self.dataset = filtered_dataset
         else: 
             self.dataset = dataset
+        # and to the places selected to run, if any (ids as text, see Parameters.selected_places)
+        if parameters.selected_places is not None:
+            self.dataset = self.dataset[self.dataset.index.astype(str).isin(parameters.selected_places)]
         
         self.properties = Properties(properties_dict=parse_timestamps(self.timestamps))
         self.parameters = parameters

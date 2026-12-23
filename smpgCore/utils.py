@@ -461,6 +461,9 @@ class Parameters:
             identifier for each polygon in the shapefile.
         reference_shapefile_path (str): The path to the shapefile that will be 
             used as reference, but not in the actual computation.
+        selected_places (list[str] | None): The places to run (their ids, as
+            text), or None for every place. Older parameter files don't have it,
+            so they run every place.
         climatology_start (str): The start year of the climatology period.
         climatology_end (str): The end year of the climatology period.
         season_start (str): The start month of the monitoring season.
@@ -494,6 +497,8 @@ class Parameters:
         self.shapefile_path = ''
         self.target_id_field = ''
         self.reference_shapefile_path = ''
+        # every place runs
+        self.selected_places: Optional[List[str]] = None
         # climatology defaults
         self.climatology_start: Optional[str] = '1991'
         self.climatology_end: Optional[str] = '2020'

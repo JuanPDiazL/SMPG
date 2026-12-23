@@ -62,7 +62,7 @@ from .smpgCore.utils import (
     get_properties_validated_year_list, get_default_parameters_from_properties, map_stats,
     )
 from .smpgCore.pyqgis_utils import (
-    get_fields, load_layer_file, validate_layer
+    get_fields, get_polygon_field_data, load_layer_file, validate_layer
 )
     
 from .smpgCore.exporters.WebExporter import export_to_web_files
@@ -95,6 +95,7 @@ class SMPGDialog(QDialog, FORM_CLASS):
     shapefilePathLineEdit: QLineEdit
     targetLabel: QLabel
     targetFieldComboBox: QComboBox
+    selectPlacesButton: QPushButton
     loadReferenceShapefileButton: QPushButton
     referenceShapefilePathLineEdit: QLineEdit
     
@@ -168,6 +169,10 @@ Github Project Page: {self.metadata["homepage"]}
 
         # child dialogs
         self.year_selection_dialog = YearSelectionDialog(self)
+        # the places to run: the same checklist, its items the places' ids (see update_places_list())
+        self.place_selection_dialog = YearSelectionDialog(
+            self, title='Place Selection', columns=3,
+            is_selected=lambda selected, place: place in selected)
         self.progress_dialog = ProgressDialog(self)
         self.map_settings_dialog = MapSettingsDialog(self)
         self.rainy_season_detection_dialog = RainySeasonDetectionDialog(self)
@@ -187,6 +192,8 @@ Github Project Page: {self.metadata["homepage"]}
         self.customYearsRadioButton.toggled.connect(self.year_selection_rb_event)
         self.similarYearsRadioButton.toggled.connect(self.year_selection_rb_event)
         self.selectYearsButton.clicked.connect(self.select_years_btn_event)
+        self.selectPlacesButton.clicked.connect(self.place_selection_dialog.show)
+        self.targetFieldComboBox.currentTextChanged.connect(self.update_places_list)
         self.forecastLengthSpinBox.valueChanged.connect(self.update_map_stats_list)
         self.ignoreCurrentSeasonCheckBox.stateChanged.connect(self.ignore_current_season_cb_changed_event)
 
@@ -222,6 +229,8 @@ Github Project Page: {self.metadata["homepage"]}
             selected_years = self.year_selection_dialog.selected_years
         else:
             selected_years = self.similarYearsComboBox.currentText()
+        # every place ticked runs every place, so the parameters keep no list
+        selected_places = None if self.place_selection_dialog.select_all_state else self.place_selection_dialog.selected_years
 
         return {
             "climatology_start": self.climatologyStartComboBox.currentText(),
@@ -245,6 +254,7 @@ Github Project Page: {self.metadata["homepage"]}
             "shapefile_path": self.shapefilePathLineEdit.text(),
             "target_id_field": self.targetFieldComboBox.currentText(),
             "reference_shapefile_path": self.referenceShapefilePathLineEdit.text(),
+            "selected_places": selected_places,
             "version": self.metadata['version'],
         }
 
@@ -351,6 +361,10 @@ Github Project Page: {self.metadata["homepage"]}
         self.openWebReportCheckBox.setChecked(parameters.open_web_report)
         if parameters.target_id_field in get_fields(self.selected_layer):
             self.targetFieldComboBox.setCurrentText(parameters.target_id_field)
+        # the saved places still in the list are ticked, the others are dropped
+        self.place_selection_dialog.selected_years = parameters.selected_places
+        self.update_places_list()
+        self.selectPlacesButton.setEnabled(True)
 
     def load_file_btn_event(self): 
         """Event handler for `loadFileButton`, it loads the dataset file.
@@ -469,6 +483,12 @@ Github Project Page: {self.metadata["homepage"]}
                                     QMessageBox.Yes, QMessageBox.No)
                 if few_years_dg == QMessageBox.No: return
         
+        if not self.place_selection_dialog.select_all_state and not self.place_selection_dialog.selected_years:
+            QMessageBox.critical(self, "Error", 
+                                 'At least one place must be selected.', 
+                                 QMessageBox.Ok)
+            return
+
         if self.selected_layer is not None and self.targetFieldComboBox.currentIndex() == -1:
             QMessageBox.critical(self, "Error", 
                                  'A target field must be selected.', 
@@ -714,6 +734,24 @@ Years in Dataset: {dataset_properties.season_quantity}
 {dataset_properties.period_unit_id}s in Current Year: {dataset_properties.current_season_length}
 Current {dataset_properties.period_unit_id}: {sub_season_ids[dataset_properties.current_season_length-1]}'''
         return dg_text
+
+    def update_places_list(self):
+        """Lists the places that can be run in the place selection: the dataset's places found in
+        the shapefile's target field, or every place of the dataset without a shapefile, in the
+        dataset's order. The places selected that are still listed stay selected."""
+        if not hasattr(self, 'parsed_dataset'):
+            return
+        places = list(dict.fromkeys(str(place) for place in self.parsed_dataset.index))
+        field = self.targetFieldComboBox.currentText()
+        if self.selected_layer is not None and field in get_fields(self.selected_layer):
+            # ids as text, as a target field can hold numbers
+            layer_places = {str(value) for value in get_polygon_field_data(self.selected_layer, field).values()}
+            places = [place for place in places if place in layer_places]
+        selected = self.place_selection_dialog.selected_years
+        self.place_selection_dialog.updateYearsList(places)
+        self.place_selection_dialog.selected_years = selected
+        self.place_selection_dialog.update_selection()
+        self.place_selection_dialog.accept()
 
     def update_target_field_combobox_content(self):
         """Update the content of the target field combo box."""

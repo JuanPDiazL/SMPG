@@ -286,11 +286,17 @@ def data_py_to_js(data_bundle: dict, destination_path: str, filename: str):
     with open(f'{destination_path}/{filename}.js', 'w', encoding='utf-16-le', newline='') as js_data_wrapper:
         js_data_wrapper.write('\ufeff' + f'var report_data = `{compress(store_buffer.getvalue())}`;')
 
-def layer_to_topojson(layer: QgsVectorLayer) -> dict:
+def layer_to_topojson(layer: QgsVectorLayer, id_field: Optional[str] = None,
+                      place_ids: Optional[List[str]] = None) -> dict:
     """Converts a vector layer into quantized, simplified TopoJSON (see MAP_QUANTIZATION and
-    MAP_SIMPLIFY_MAX_SHIFT_PX)"""
+    MAP_SIMPLIFY_MAX_SHIFT_PX). With place_ids, only the features whose id_field value (as text)
+    is among them are converted (the places selected to run, see Parameters.selected_places)."""
+    features = layer.getFeatures()
+    if place_ids is not None:
+        places = set(place_ids)
+        features = [feature for feature in features if str(feature[id_field]) in places]
     exporter = QgsJsonExporter()
-    geojson: dict = json.loads(exporter.exportFeatures(layer.getFeatures()))
+    geojson: dict = json.loads(exporter.exportFeatures(features))
     return simplify_topojson(geojson_to_topojson(geojson, MAP_QUANTIZATION), MAP_SIMPLIFY_MAX_SHIFT_PX,
                              simplify_lines, find_broken_places)
 
@@ -331,7 +337,10 @@ def export_to_web_files(destination_path, map_layer: QgsVectorLayer, reference_l
     # layer as geojson
     topojson_dict = {'topojson_map': None, 'reference_topojson_map': None}
     if map_layer is not None:
-        topojson_dict['topojson_map'] = layer_to_topojson(map_layer)
+        # only the places run: a place left out isn't shown, not even without data
+        parameters = structured_dataset.parameters
+        topojson_dict['topojson_map'] = layer_to_topojson(map_layer, parameters.target_id_field,
+                                                          parameters.selected_places)
     if reference_layer is not None:
         reference_topojson = layer_to_topojson(reference_layer)
         # a reference identical to the map isn't exported: the report then draws the map's
