@@ -86,27 +86,48 @@ function parseWidgets(layout) {
             gridItem.smpgOpts
         );
     }
-    reportInvalidCardTypes(parsedWidgets);
+    reportInvalidCards(parsedWidgets);
     return parsedWidgets;
 }
 
 /**
- * Reports the cards whose last setProperties() asked for a card type this report doesn't offer
- * (they were made empty widgets): one console error each, and one warning listing them all.
+ * Reports the cards that asked for something this report doesn't offer: a card type in their last
+ * setProperties() (they were made empty widgets), or a map statistic (their map shows none, see
+ * d3Map.changeLegend()). One console error each, and one warning listing them all. A map's
+ * statistic is reported once.
  * @param {Object} widgetCards - Object of widget id to its chartCard.
  */
-function reportInvalidCardTypes(widgetCards) {
+function reportInvalidCards(widgetCards) {
     const invalidIds = Object.keys(widgetCards)
         .filter((widgetId) => widgetCards[widgetId].invalidCardType !== null);
-    if (invalidIds.length === 0) { return; }
+    const invalidMapIds = Object.keys(widgetCards)
+        .filter((widgetId) => (widgetCards[widgetId].cardElements["map"]?.invalidLegendStat ?? null) !== null);
+    if (invalidIds.length === 0 && invalidMapIds.length === 0) { return; }
     for (const widgetId of invalidIds) {
         console.error(`Widget "${widgetId}": the card type "${widgetCards[widgetId].invalidCardType}" isn't available in this report; it was replaced with an empty widget.`);
     }
-    // card types can come from the URL, so they're escaped
-    const widgetList = invalidIds
-        .map((widgetId) => `${widgetId} ("${escapeHtml(widgetCards[widgetId].invalidCardType)}")`)
-        .join("<br>");
-    showModal(`These widgets couldn't be loaded because their card type isn't available in this report, and were replaced with empty widgets:<br>${widgetList}`);
+    const invalidStats = {};
+    for (const widgetId of invalidMapIds) {
+        const map = widgetCards[widgetId].cardElements["map"];
+        invalidStats[widgetId] = map.invalidLegendStat;
+        map.invalidLegendStat = null;
+        console.error(`Widget "${widgetId}": the map "${invalidStats[widgetId]}" doesn't exist in this report; it shows no statistic instead.`);
+    }
+    // card types and statistics can come from the URL, so they're escaped
+    const parts = [];
+    if (invalidIds.length > 0) {
+        const widgetList = invalidIds
+            .map((widgetId) => `${widgetId} ("${escapeHtml(widgetCards[widgetId].invalidCardType)}")`)
+            .join("<br>");
+        parts.push(`These widgets couldn't be loaded because their card type isn't available in this report, and were replaced with empty widgets:<br>${widgetList}`);
+    }
+    if (invalidMapIds.length > 0) {
+        const mapList = invalidMapIds
+            .map((widgetId) => `${widgetId}: "${escapeHtml(getDisplayName(invalidStats[widgetId]))}"`)
+            .join("<br>");
+        parts.push(`These maps don't exist in this report and show no statistic instead:<br>${mapList}`);
+    }
+    showModal(parts.join("<br><br>"));
 }
 
 /**
@@ -168,7 +189,7 @@ function loadWidget(widgetId) {
     grid.addWidget(layoutOptsToGridstackItem(widgetId, entry.gridstackOpts));
     cards[widgetId] = new chartCard(`[gs-id="${widgetId}"] .grid-stack-item-content`, entry.smpgOpts);
     delete entry.unloaded;
-    reportInvalidCardTypes({ [widgetId]: cards[widgetId] });
+    reportInvalidCards({ [widgetId]: cards[widgetId] });
 }
 
 /**
@@ -177,7 +198,8 @@ function loadWidget(widgetId) {
  * A patch may also have `unloaded`: true unloads a loaded widget (after applying the rest of the
  * patch), false loads an unloaded one back (before). The rest of a patch for a widget that stays
  * unloaded is merged into its saved properties. Unknown widget ids and patches that aren't
- * objects are ignored. A card type this report doesn't offer makes the card empty, and is reported.
+ * objects are ignored. A card type this report doesn't offer makes the card empty, and a map
+ * statistic it doesn't offer shows none; both are reported.
  * @param {Object} widgetPatches - Object keyed by widget id.
  */
 function applyLayoutModifications(widgetPatches) {
@@ -202,5 +224,5 @@ function applyLayoutModifications(widgetPatches) {
             _.merge(entry.smpgOpts, properties);
         }
     }
-    reportInvalidCardTypes(patchedCards);
+    reportInvalidCards(patchedCards);
 }

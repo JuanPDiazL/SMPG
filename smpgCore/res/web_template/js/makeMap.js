@@ -210,6 +210,9 @@ class d3Map {
             legend_stat: options.legend_stat ?? "None",
             legend_mode: DEFAULT_MAP_LEGEND_MODE,
         };
+        // A statistic asked for that the report doesn't offer (see changeLegend()), until the
+        // caller reports it (see reportInvalidCards())
+        this.invalidLegendStat = null;
         this.geoJsonMap = geoJsonMap;
         this.geoJsonReferenceMap = geoJsonReferenceMap;
         // Called when the statistic changes, see onLegendChange()
@@ -568,6 +571,12 @@ class d3Map {
         // view's doesn't need one)
         if (ignoreCurrentSeason && !mapFields.includes(statId) && statId !== YEAR_IN_VIEW_MAP_STAT) {
             statId = IGNORED_CURRENT_SEASON_DEFAULT_MAP_FIELD;
+        }
+        // A statistic the report doesn't offer (e.g. from a layout saved by another report) shows
+        // none, and is kept for the caller to report
+        if (!mapFields.includes(statId) && statId !== YEAR_IN_VIEW_MAP_STAT) {
+            this.invalidLegendStat = statId;
+            statId = "None";
         }
         // A new statistic shows the whole region, unless a link is zooming to its place or the
         // map already shows it
