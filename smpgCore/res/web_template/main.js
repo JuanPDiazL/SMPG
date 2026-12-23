@@ -65,50 +65,13 @@ const ignoreCurrentSeason = parameters['ignore_current_season'] === true;
 const hasMap = isDeclared("topojson_map") && topojson_map !== null;
 const hasReferenceMap = isDeclared("reference_topojson_map") && reference_topojson_map !== null;
 
-// The map statistics that don't need a current season
-const IGNORED_CURRENT_SEASON_MAP_FIELDS = [
-    'None',
-    'Average Total',
-    'Ensemble Med. Pct. of Avg.',
-    'Probability Below Normal',
-    'Probability of Normal',
-    'Probability Above Normal',
-    'Ensemble Med. Pctl.',
-];
-// A map showing another statistic shows this one instead, see d3Map.changeLegend()
+// A map showing another statistic shows this one instead when there is no current season, see
+// d3Map.changeLegend()
 const IGNORED_CURRENT_SEASON_DEFAULT_MAP_FIELD = 'Ensemble Med. Pct. of Avg.';
 
-const mapFields = ignoreCurrentSeason ? IGNORED_CURRENT_SEASON_MAP_FIELDS : [
-    'None',
-    'Current Accumulation to Present',
-    'Average Total',
-    'Current Period Pct. of Avg.',
-    'Total up to Current Period Pct. of Avg.',
-    'Ensemble Med. Pct. of Avg.',
-    'Probability Below Normal',
-    'Probability of Normal',
-    'Probability Above Normal',
-    'Ensemble Med. Pctl.',
-    'Current Season Pctl.',
-    ...(hasForecast ? [
-        'Forecast Pctl.',
-        'Total up to Forecast Pct. of Avg.',
-        'Ensemble Med. w Forecast Pct. of Avg.',
-        'Ensemble Med. Pctl. w. Forecast',
-        'Probability Below Normal w. Forecast',
-        'Probability of Normal w. Forecast',
-        'Probability Above Normal w. Forecast',
-    ] : []),
-    // the same maps as the plugin's list (update_map_stats_list() in smpg_dialog.py): the whole
-    // forecasted period always, its periods one by one from 2 periods
-    ...(hasForecast ? ['Forecast Accumulation Pct. of Avg.'] : []),
-    ...(hasForecast >= 2 ? ['Forecast 1st Period Pct. of Avg.', 'Forecast 2nd Period Pct. of Avg.'] : []),
-    ...(hasForecast >= 3 ? ['Forecast 3rd Period Pct. of Avg.'] : []),
-    ...(hasSos ? [
-        'Start of Season',
-        'Start of Season Anomaly'] : []),
-    // the forecast's SOS is not a map: it's in the Current Year Status chart and table
-];
+// The map statistics the report offers: no statistic ("None"), then the run's, the same as the
+// plugin's Map Selection list (map_stats() in utils.py)
+const mapFields = ['None', ...datasetProperties['map_stats']];
 
 // The place in the address when there is data for it, so the cards are built for it (see
 // handleNavigation() for the message about a place without data)

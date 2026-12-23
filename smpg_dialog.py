@@ -59,7 +59,7 @@ from .smpgCore.parsers.CSVParser import parse_csv
 from .smpgCore.structures import Dataset
 from .smpgCore.utils import (
     Parameters, Properties, define_seasonal_dict, parse_timestamps, 
-    get_properties_validated_year_list, get_default_parameters_from_properties,
+    get_properties_validated_year_list, get_default_parameters_from_properties, map_stats,
     )
 from .smpgCore.pyqgis_utils import (
     get_fields, load_layer_file, validate_layer
@@ -765,53 +765,10 @@ Current {dataset_properties.period_unit_id}: {sub_season_ids[dataset_properties.
 
     def update_map_stats_list(self):
         """Function to update the map stat fields based on the current form state."""
-        if self.ignoreCurrentSeasonCheckBox.isChecked():
-            # the statistics that don't need a current season
-            self.maps_stats_list = [
-                'Average Total',
-                'Ensemble Med. Pct. of Avg.',
-                'Probability Below Normal',
-                'Probability of Normal',
-                'Probability Above Normal',
-                'Ensemble Med. Pctl.',
-            ]
-            return
-        forecast_length = self.forecastLengthSpinBox.value()
-        sos = self.rainy_season_detection_dialog.sosEnabled
-        self.maps_stats_list = (
-            ['Current Accumulation to Present',
-             'Average Total',
-             'Current Period Pct. of Avg.',
-             'Total up to Current Period Pct. of Avg.',
-             'Ensemble Med. Pct. of Avg.',
-             'Probability Below Normal',
-             'Probability of Normal',
-             'Probability Above Normal',
-             'Ensemble Med. Pctl.',
-             'Current Season Pctl.',
-             ]
-            + (['Forecast Pctl.',
-                'Total up to Forecast Pct. of Avg.',
-                'Ensemble Med. w Forecast Pct. of Avg.',
-                'Ensemble Med. Pctl. w. Forecast',
-                'Probability Below Normal w. Forecast',
-                'Probability of Normal w. Forecast',
-                'Probability Above Normal w. Forecast',
-                ]
-                if forecast_length > 0 else [])
-            # the whole forecasted period always; its periods one by one from 2 periods (with
-            # one, the period is the whole forecast)
-            + (['Forecast Accumulation Pct. of Avg.'] if forecast_length >= 1 else [])
-            + (['Forecast 1st Period Pct. of Avg.', 
-                'Forecast 2nd Period Pct. of Avg.'
-                ]
-                if forecast_length >= 2 else [])
-            + (['Forecast 3rd Period Pct. of Avg.'] if forecast_length >= 3 else [])
-            + (['Start of Season',
-                'Start of Season Anomaly',
-                ]
-                if sos else [])
-            # the forecast's SOS is not a map: it's in the Current Year Status chart and table
+        self.maps_stats_list = map_stats(
+            self.ignoreCurrentSeasonCheckBox.isChecked(),
+            self.forecastLengthSpinBox.value(),
+            self.rainy_season_detection_dialog.sosEnabled,
         )
 
     def showEvent(self, a0):

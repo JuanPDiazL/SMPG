@@ -3,7 +3,7 @@ import numpy as np
 import scipy.stats as sp
 import pandas as pd
 from collections import deque
-from typing import Optional, Union
+from typing import List, Optional, Union
 
 # Dictionary that correlates the period name
 # with the number of periods that fit in a year
@@ -226,6 +226,64 @@ MAP_LEGENDS = {
     ]},
 }
 
+def map_stats(ignore_current_season: bool, forecast_length: int, sos: bool) -> List[str]:
+    """Returns the map statistics a run offers: the plugin's Map Selection list, and the report's
+    map menu (Dataset sets it as properties.map_stats, see mapFields in main.js).
+
+    Args:
+        ignore_current_season (bool): Whether the current season is left empty.
+        forecast_length (int): The forecast's periods (at most 3 in the form).
+        sos (bool): Whether the start of season is detected.
+
+    Returns:
+        List[str]: The statistics' keys, in the lists' order.
+    """
+    if ignore_current_season:
+        # the statistics that don't need a current season
+        return [
+            'Average Total',
+            'Ensemble Med. Pct. of Avg.',
+            'Probability Below Normal',
+            'Probability of Normal',
+            'Probability Above Normal',
+            'Ensemble Med. Pctl.',
+        ]
+    return (
+        ['Current Accumulation to Present',
+         'Average Total',
+         'Current Period Pct. of Avg.',
+         'Total up to Current Period Pct. of Avg.',
+         'Ensemble Med. Pct. of Avg.',
+         'Probability Below Normal',
+         'Probability of Normal',
+         'Probability Above Normal',
+         'Ensemble Med. Pctl.',
+         'Current Season Pctl.',
+         ]
+        + (['Forecast Pctl.',
+            'Total up to Forecast Pct. of Avg.',
+            'Ensemble Med. w Forecast Pct. of Avg.',
+            'Ensemble Med. Pctl. w. Forecast',
+            'Probability Below Normal w. Forecast',
+            'Probability of Normal w. Forecast',
+            'Probability Above Normal w. Forecast',
+            ]
+            if forecast_length > 0 else [])
+        # the whole forecasted period always; its periods one by one from 2 periods (with
+        # one, the period is the whole forecast)
+        + (['Forecast Accumulation Pct. of Avg.'] if forecast_length >= 1 else [])
+        + (['Forecast 1st Period Pct. of Avg.',
+            'Forecast 2nd Period Pct. of Avg.'
+            ]
+            if forecast_length >= 2 else [])
+        + (['Forecast 3rd Period Pct. of Avg.'] if forecast_length >= 3 else [])
+        + (['Start of Season',
+            'Start of Season Anomaly',
+            ]
+            if sos else [])
+        # the forecast's SOS is not a map: it's in the Current Year Status chart and table
+    )
+
 # Each map statistic's legend (an id of MAP_LEGENDS, or "sos-start" / "sos-anomaly", built from the
 # data by build_map_legends())
 MAP_STAT_LEGENDS = {
@@ -349,6 +407,7 @@ class Properties:
         current_season_id: The year ID for the current year.
         current_season_length: The number of periods in the current year.
         default_place_id: The place the report opens on (see Dataset).
+        map_stats: The map statistics the run offers (see map_stats() and Dataset).
     """
     def __init__(self, properties_dict: dict=None) -> None:
         """Constructor

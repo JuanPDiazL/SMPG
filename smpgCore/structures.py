@@ -112,6 +112,10 @@ class Dataset:
             self.properties.default_place_id = str(default_place.id)
         else:
             self.properties.default_place_id = None
+        # the map statistics this run offers, for the report's map menu (see map_stats())
+        self.properties.map_stats = map_stats(self.parameters.ignore_current_season,
+                                              self.parameters.forecast_length,
+                                              self.parameters.rainy_season_detection_enabled)
     
 class Place:
     """Represents a place with associated time series data.
