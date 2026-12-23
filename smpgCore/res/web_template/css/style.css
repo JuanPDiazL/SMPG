@@ -311,11 +311,6 @@ body.widget-maximized-shown #contentBody {
     z-index: 2;
 }
 
-/* Freeze contents when editing*/
-.grid-stack-item:not(.ui-draggable-disabled) .card-body {
-    pointer-events: none;
-}
-
 /* Hide non-edit button when editing*/
 .grid-stack-item:not(.ui-draggable-disabled) .card-button-group .card-button:not(.card-edit-button) {
     display: none;

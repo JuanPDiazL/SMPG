@@ -9,7 +9,9 @@ var gridstackBaseLayerOptions = {
     margin: 4, // around each widget, inside its cells: 8px between widgets
     // row: 6,
     column: GS_H_RES,
-    // handle: ".card-header",
+    // Widgets move by their own header (not the map panel's), so their contents stay usable
+    // while the layout is edited
+    handle: ".plot-card > .card-header",
     resizable: { handles: 'all'},
     staticGrid: true,
     columnOpts: {
