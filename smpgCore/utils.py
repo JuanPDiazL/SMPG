@@ -318,7 +318,8 @@ MAP_STAT_LEGENDS = {
 }
 
 # The start of season legend's colors: "No Start", "Possible Start", then one per period of the
-# monitoring season; a start after the last of them is shown with it, as "≥<period>" (see
+# monitoring season; a start after the last of them is shown with it, as "≥<period>", and a start
+# at the first one is "≤<period>", as the rain may have started before the monitoring season (see
 # get_start_of_season() and build_map_legends())
 SOS_START_COLORS = [
     '#fff77d', '#dfd75d',
@@ -378,9 +379,12 @@ def build_map_legends(properties) -> dict:
     starts = [NO_START_STR, POSSIBLE_START_STR] + list(properties.sub_season_monitoring_ids)
     start_classes = []
     for index, (start, color) in enumerate(zip(starts, SOS_START_COLORS)):
-        # the last color takes the later starts too, written "≥<period>" by get_start_of_season()
+        # the last color takes the later starts too, written "≥<period>" by get_start_of_season();
+        # the first period is written "≤<period>", as the start may be earlier
         if index == len(SOS_START_COLORS) - 1 and len(starts) > len(SOS_START_COLORS):
             start = f'≥{start}'
+        elif index == 2:
+            start = f'≤{start}'
         start_classes.append({'label': start, 'color': color, 'value': start})
     unit = properties.period_unit_id
     anomaly_classes = [{'label': YET_TO_START_STR, 'color': SOS_ANOMALY_COLORS[YET_TO_START_STR],
@@ -1170,11 +1174,15 @@ def get_start_of_season(data: pd.Series, clim_avg: pd.Series, historical_years: 
         "fixed_second_threshold": parameters.rainy_season_detection_sos_fixed_second_threshold,
     }
     # the last start written as a period: the legend's last color (see SOS_START_COLORS, after its
-    # "No Start" and "Possible Start"); a later one is written "≥" it
+    # "No Start" and "Possible Start"); a later one is written "≥" it. A start at the monitoring
+    # season's first period is written "≤" it: the detection doesn't look before the monitoring
+    # season, so the rain may have started earlier
     indexof_sos_axis_end = min(len(SOS_START_COLORS) - 3 + properties.season_start_index, 
                                properties.season_end_index)
     def get_sos_class(sos_index):
-        if ((sos_index < indexof_sos_axis_end)):
+        if sos_index == properties.season_start_index:
+            return f'≤{properties.sub_season_ids[sos_index]}'
+        elif ((sos_index < indexof_sos_axis_end)):
             return properties.sub_season_ids[sos_index]
         elif sos_index >= indexof_sos_axis_end:
             return f'≥{properties.sub_season_ids[indexof_sos_axis_end]}'

@@ -24,7 +24,9 @@ average, the 2nd as a percent of the climatology average of the second period af
 thresholds are the fallback.</li>
 </ul>
 <p>The same rule runs over the monitoring season of the current year and of every climatology year.
-A candidate that isn't confirmed yet is a <b>Possible Start</b>. The ${helpName("Start of Season of Avg.", true)}
+It doesn't look before the monitoring season, so a start at its first period is written with
+<b>≤</b> (e.g. ≤Mar-1: then or earlier). The legend has a color for each of the first periods; a
+later start is written with <b>≥</b> the last of them. A candidate that isn't confirmed yet is a <b>Possible Start</b>. The ${helpName("Start of Season of Avg.", true)}
 is the median start of the climatology years that started. The ${helpName("Start of Season Anomaly", true)}
 is how many periods the current start is early or late compared with it; <b>Yet to Start</b> while
 there is no start to compare.</p>`;
