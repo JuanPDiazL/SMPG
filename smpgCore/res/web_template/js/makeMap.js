@@ -558,6 +558,11 @@ class d3Map {
     }
 
     changeLabels(fieldId) {
+        // A field this map doesn't have (e.g. from a layout saved by another report) shows the
+        // places' id field
+        if (!property_ids.includes(fieldId)) {
+            fieldId = idField;
+        }
         // Update label text based on the selected property
         this.options.label_field = fieldId;
         this.labels.text(d => d.properties[this.options.label_field]);

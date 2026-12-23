@@ -64,7 +64,6 @@ var layout = {
                 "help": "map",
                 "showHeader": true,
                 "map": {
-                    "label_field": "ADM2_NAME",
                     "legend_stat": "Ensemble Med. Pct. of Avg."
                 },
                 "mapDescription": {

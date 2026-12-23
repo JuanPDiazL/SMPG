@@ -64,7 +64,6 @@ var layout = {
                 "help": "map",
                 "showHeader": true,
                 "map": {
-                    "label_field": "ADM2_NAME",
                     "legend_stat": "Total up to Current Period Pct. of Avg."
                 },
                 "mapDescription": {
