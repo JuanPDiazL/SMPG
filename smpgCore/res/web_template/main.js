@@ -99,15 +99,15 @@ const mapFields = ignoreCurrentSeason ? IGNORED_CURRENT_SEASON_MAP_FIELDS : [
         'Probability of Normal w. Forecast',
         'Probability Above Normal w. Forecast',
     ] : []),
-    ...(hasForecast ? ['Forecast 1st Period Pct. of Avg.'] : []),
-    ...(hasForecast >= 2 ? ['Forecast Accumulation Pct. of Avg.'] : []),
+    // the same maps as the plugin's list (update_map_stats_list() in smpg_dialog.py): the whole
+    // forecasted period always, its periods one by one from 2 periods
+    ...(hasForecast ? ['Forecast Accumulation Pct. of Avg.'] : []),
+    ...(hasForecast >= 2 ? ['Forecast 1st Period Pct. of Avg.', 'Forecast 2nd Period Pct. of Avg.'] : []),
     ...(hasForecast >= 3 ? ['Forecast 3rd Period Pct. of Avg.'] : []),
     ...(hasSos ? [
         'Start of Season',
         'Start of Season Anomaly'] : []),
-    ...(hasSos && hasForecast ? [
-        'Forecast Start of Season',
-        'Forecast Start of Season Anomaly'] : []),
+    // the forecast's SOS is not a map: it's in the Current Year Status chart and table
 ];
 
 // The place in the address when there is data for it, so the cards are built for it (see

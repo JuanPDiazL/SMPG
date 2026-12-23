@@ -799,17 +799,19 @@ Current {dataset_properties.period_unit_id}: {sub_season_ids[dataset_properties.
                 'Probability Above Normal w. Forecast',
                 ]
                 if forecast_length > 0 else [])
-            + (['Forecast 1st Period Pct. of Avg.'] if forecast_length >= 1 else [])
-            + (['Forecast Accumulation Pct. of Avg.'] if forecast_length >= 2 else [])
+            # the whole forecasted period always; its periods one by one from 2 periods (with
+            # one, the period is the whole forecast)
+            + (['Forecast Accumulation Pct. of Avg.'] if forecast_length >= 1 else [])
+            + (['Forecast 1st Period Pct. of Avg.', 
+                'Forecast 2nd Period Pct. of Avg.'
+                ]
+                if forecast_length >= 2 else [])
             + (['Forecast 3rd Period Pct. of Avg.'] if forecast_length >= 3 else [])
             + (['Start of Season',
                 'Start of Season Anomaly',
                 ]
                 if sos else [])
-            + (['Forecast Start of Season',
-                'Forecast Start of Season Anomaly',
-                ]
-                if sos and forecast_length > 0 else [])
+            # the forecast's SOS is not a map: it's in the Current Year Status chart and table
         )
 
     def showEvent(self, a0):

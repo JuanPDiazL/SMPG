@@ -122,7 +122,6 @@ const helpMapRows = () => [
     [["Probability Above Normal", "Probability Above Normal w. Forecast"], "Scenarios at or above the 67th percentile ÷ all × 100."],
     [["Start of Season"], () => `Period when the season started (see the ${getDisplayName("Current Year Status")} help).`],
     [["Start of Season Anomaly"], "Periods early or late, compared with the median start."],
-    [["Forecast Start of Season", "Forecast Start of Season Anomaly"], "The same, with the forecast added."],
     [[YEAR_IN_VIEW_MAP_STAT], "With a year in view, its accumulation up to the current period ÷ LTA × 100."],
 ];
 
