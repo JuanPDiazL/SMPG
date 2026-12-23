@@ -42,24 +42,28 @@ const SERIES_ICONS = {
 }
 
 /**
- * Returns a series' icon (a Material Icons name): its own (see SERIES_ICONS), or its chart type's
- * (see CHART_TYPE_ICONS). It's its symbol in the legend (see getLegend()) and, for a scatter
- * series, the shape of its points (see SERIES_ICON_PATHS).
+ * Returns a series' icon (a Material Icons name): its own (see SERIES_ICONS), a larger dot for the
+ * year in view as a scatter series (its mark on the Percentiles charts, see yearInViewMark()), or
+ * its chart type's (see CHART_TYPE_ICONS). It's its symbol in the legend (see getLegend()) and,
+ * for a scatter series, the shape of its points (see SERIES_ICON_PATHS).
  * @param {string} id - The series' id.
  * @param {Object} chartTypes - The plot's series types, by id.
  * @returns {string} The icon's name.
  */
 function getSeriesIcon(id, chartTypes) {
+    if (id === yearInView && chartTypes[id] === 'scatter') { return 'circle'; }
     return SERIES_ICONS[id] ?? CHART_TYPE_ICONS[chartTypes[id]] ?? 'show_chart';
 }
 
 // The icons drawn as points (see getSeriesIcon() and BBPlot.raiseMarkers()): an SVG path on the
 // icons' 24 x 24 grid, drawn as a square of size px (the dot as large as billboard.js's points,
-// 16 of the 24 units; the dash 14 x 2 px): the chart draws the shape the legend shows. A chart's SVG can't use the
+// 16 of the 24 units; the larger dot as the table's markers, 20 of 24 units; the dash 14 x 2 px):
+// the chart draws the shape the legend shows. A chart's SVG can't use the
 // icon font: html2canvas draws it as an image, without the page's fonts, so icon text would
 // export as its name
 const SERIES_ICON_PATHS = {
     'fiber_manual_record': { path: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z', size: 7.5 },
+    'circle': { path: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z', size: 12 },
     'remove': { path: 'M19 13H5v-2h14v2z', size: 24 },
 }
 
