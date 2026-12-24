@@ -39,11 +39,10 @@
 
 .map-control-panel-container {
     position: absolute;
-    top: 0;
-    right: 0;
+    --drag-x: 1; /* top right, see .draggable */
+    --drag-y: 0;
     background-color: white;
-    width: auto;
-    margin: 1rem;
+    width: max-content; /* the same wherever it's dragged, see .draggable */
     display: inline-block;
 }.darkmode .map-control-panel-container {
     background-color: var(--dark-bg-color);

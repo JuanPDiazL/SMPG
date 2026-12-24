@@ -18,8 +18,9 @@ const HIDE_CLASS = 'w3-hide';
 // REPORT_EDIT_ONLY_CLASS (see css/style.css)
 const REPORT_READER_MODE_CLASS = "report-reader-mode";
 const REPORT_EDIT_ONLY_CLASS = "report-edit-only";
-// While a widget is moved or resized, <body> gets WIDGET_MOVING_CLASS, so the frames inside the
-// widgets (Rich Text editors) don't take the mouse from the grid (see css/style.css)
+// While a widget is moved or resized, or a floating window (the map panel) is dragged, <body> gets
+// WIDGET_MOVING_CLASS, so the frames inside the widgets (Rich Text editors) don't take the mouse
+// (see css/style.css)
 const WIDGET_MOVING_CLASS = "widget-moving";
 
 /**

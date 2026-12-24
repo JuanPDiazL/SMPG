@@ -198,20 +198,31 @@ grid.load(gridstackItems);
 
 var cards = parseWidgets(layout);
 
-const position = { x: 0, y: 0 }
-
-// drag window (parent of card header)
+// drag window (parent of card header): each keeps its own position, as fractions of its room
+// (--drag-x, --drag-y, see css/floatingWidget.css)
 interact('.drag-handle').draggable({
   listeners: {
     start (event) {
-      console.log(event.type, event.target)
+      BODY.classList.add(WIDGET_MOVING_CLASS)
     },
     move (event) {
-      position.x += event.dx
-      position.y += event.dy
-
-      event.target.parentElement.style.transform =
-        `translate(${position.x}px, ${position.y}px)`
+      const panel = event.target.parentElement
+      const style = getComputedStyle(panel)
+      const inset = 2 * parseFloat(getComputedStyle(document.documentElement).fontSize) // 2rem
+      const roomX = panel.offsetParent.clientWidth - inset - panel.offsetWidth
+      const roomY = panel.offsetParent.clientHeight - inset - panel.offsetHeight
+      // An axis without room keeps its fraction
+      if (roomX > 0) {
+        const x = (parseFloat(style.getPropertyValue('--drag-x')) || 0) + event.dx / roomX
+        panel.style.setProperty('--drag-x', Math.min(Math.max(x, 0), 1))
+      }
+      if (roomY > 0) {
+        const y = (parseFloat(style.getPropertyValue('--drag-y')) || 0) + event.dy / roomY
+        panel.style.setProperty('--drag-y', Math.min(Math.max(y, 0), 1))
+      }
+    },
+    end (event) {
+      BODY.classList.remove(WIDGET_MOVING_CLASS)
     },
   }
 })

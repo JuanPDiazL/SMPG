@@ -1,4 +1,14 @@
 ﻿.draggable {
   touch-action: none;
   user-select: none;
+  /* Placed by --drag-x and --drag-y, fractions of the room it has to move within its container:
+     0 = left/top, 1 = right/bottom, 1rem inside the edges (set while dragged, see main.js), so
+     it stays inside at any size; 0 if unset */
+  left: calc(1rem + var(--drag-x, 0) * (100% - 2rem));
+  top: calc(1rem + var(--drag-y, 0) * (100% - 2rem));
+  translate: calc(var(--drag-x, 0) * -100%) calc(var(--drag-y, 0) * -100%);
+  /* Never larger than the container, so it always has room (its contents scroll instead) */
+  max-width: calc(100% - 2rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
 }
