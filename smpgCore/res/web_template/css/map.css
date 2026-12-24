@@ -141,3 +141,10 @@
     display: inline-block;
     pointer-events: none;
 }
+/* Behind the legend's texts, so the place names under it don't clash with them (as the map
+   description's background) */
+.map-legend-background {
+    fill: #fffb;
+}.darkmode .map-legend-background {
+    fill: var(--dark-bg-color-translucent);
+}

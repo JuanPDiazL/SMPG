@@ -645,8 +645,9 @@ class d3Map {
 
         this.legend.selectChildren().remove()
         if (statId !== "None" && this.options.legend_mode !== "none") {
+            const classes = getListedLegendClasses(bins, polygonBins, this.options.legend_mode);
             this.legend.selectAll().append("g")
-                .data(getListedLegendClasses(bins, polygonBins, this.options.legend_mode))
+                .data(classes)
                 .join("g")
                 .attr("class", "legend-element")
                 .attr("transform", (d, i, nodes) => {
@@ -688,6 +689,26 @@ class d3Map {
                 .each((d, i, nodes) => {
                     // console.log(nodes[i].getBoundingClientRect().width);
                 })
+
+            // A translucent box behind the legend, so the place names under it don't clash with
+            // its text. Sized from the layout above and the texts' widths measured on a canvas, so
+            // it's right while the map is hidden too.
+            this.labelCanvas = this.labelCanvas ?? document.createElement("canvas").getContext("2d");
+            this.labelCanvas.font = `${this.FONT_SIZE}px ${getComputedStyle(this.legend.node()).fontFamily}`;
+            const textWidth = (text) => this.labelCanvas.measureText(String(text)).width;
+            const padding = 4; // room for the texts' outline
+            const titleY = startY - (classes.length - 1) * (legendElementHeight + legendElementGap) - 9;
+            const left = Math.min(
+                coordX - 4 - Math.max(0, ...classes.map(d => textWidth(d[0]))),
+                coordX + 20 - textWidth(getMapStatLabel(statId))) - padding;
+            // the title is centered on titleY; its text reaches about 3/4 of the font size above
+            const top = titleY - 0.75 * this.FONT_SIZE - padding;
+            this.legend.insert("rect", ":first-child")
+                .attr("class", "map-legend-background")
+                .attr("x", left)
+                .attr("y", top)
+                .attr("width", coordX + 20 + padding - left)
+                .attr("height", startY + legendElementHeight + padding - top);
         }
     }
 
